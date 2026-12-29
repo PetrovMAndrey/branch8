@@ -1,0 +1,8 @@
+Org_monitor_prototype.html
+*.docx
+~$*
+*.tmp
+*.log
+.env*
+.DS_Store
+Thumbs.db

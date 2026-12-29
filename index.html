@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Филиальная сеть Организации — концептуальный прототип</title>
+<style>
+:root{
+  --bg:#f4f6f9;--panel:#ffffff;--line:#e3e8ef;--line2:#eef1f6;
+  --ink:#1f2937;--muted:#6b7280;--faint:#9aa4b2;
+  --brand:#234b8d;--brand2:#3a66b0;
+  --ok:#1f8f5f;--warn:#c98a1b;--danger:#c0453d;--info:#3a7cb8;
+  --chip:#eef2f8;--shadow:0 1px 3px rgba(20,35,60,.06),0 4px 14px rgba(20,35,60,.05);
+  --radius:12px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  background:var(--bg);color:var(--ink);font-size:14px;line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:var(--brand);text-decoration:none}
+a:hover{text-decoration:underline}
+ul,ol{list-style:none;margin:0;padding:0}
+::marker{content:""}
+.ctr-date{min-width:160px}
+.layout{display:flex;min-height:100vh}
+.sidebar{
+  width:230px;flex:0 0 230px;background:var(--panel);border-right:1px solid var(--line);
+  padding:18px 14px;position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;gap:6px;
+}
+.brand{margin-bottom:14px;padding:0 6px}
+.brand .logo{font-weight:700;font-size:15px;color:var(--brand);letter-spacing:.2px;display:flex;align-items:center;gap:8px}
+.brand .logo svg{flex:0 0 auto}
+.brand .sub{font-size:11px;color:var(--faint);margin-top:4px}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav a{
+  display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:8px;color:#3b4757;font-weight:500;
+  font-size:13.5px;
+}
+.nav a svg{opacity:.75}
+.nav a:hover{background:var(--chip);color:var(--brand);text-decoration:none}
+.nav a.active{background:var(--brand);color:#fff}
+.nav a.active svg{opacity:1}
+.nav .section{margin:10px 8px 4px;font-size:11px;color:var(--faint);text-transform:uppercase;letter-spacing:.4px}
+.side-list{display:flex;flex-direction:column;gap:2px;margin-top:4px}
+.side-list a{
+  display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border-radius:8px;color:#3b4757;
+  font-size:12.5px;
+}
+.side-list a:hover{background:var(--chip);text-decoration:none}
+.side-list a.active{background:var(--chip);color:var(--brand);font-weight:600}
+.side-list .dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto}
+.side-list .tag{font-size:11px;color:var(--faint)}
+.main{flex:1 1 auto;min-width:0}
+.topbar{
+  background:var(--panel);border-bottom:1px solid var(--line);padding:12px 26px;display:flex;align-items:center;
+  justify-content:space-between;gap:16px;position:sticky;top:0;z-index:20;
+}
+.topbar .crumb{font-size:13px;color:var(--muted)}
+.topbar .crumb b{color:var(--ink);font-weight:600}
+.proto{font-size:11.5px;color:var(--muted);background:var(--chip);border:1px solid var(--line2);padding:5px 10px;border-radius:20px;white-space:nowrap}
+.content{padding:24px 26px 60px;max-width:1400px}
+.page-head{margin-bottom:20px}
+.page-head h1{font-size:22px;margin:0 0 6px;font-weight:700;letter-spacing:-.2px}
+.page-head p{margin:0;color:var(--muted)}
+.eyebrow{font-size:12px;color:var(--brand);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.grid{display:grid;gap:14px}
+.g8{grid-template-columns:repeat(4,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g2{grid-template-columns:repeat(2,1fr)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.card h3{margin:0 0 12px;font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px}
+.card h3 svg{color:var(--brand)}
+.subhead{font-size:12px;color:var(--faint);text-transform:uppercase;letter-spacing:.4px;margin:18px 0 8px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow)}
+.stat .lbl{font-size:12px;color:var(--muted)}
+.stat .val{font-size:24px;font-weight:700;margin-top:4px;letter-spacing:-.5px}
+.stat .val small{font-size:13px;color:var(--faint);font-weight:500}
+.stat .delta{font-size:12px;margin-top:2px}
+.up{color:var(--ok)}.down{color:var(--danger)}
+
+/* branch cards */
+.branch-card{cursor:pointer;transition:transform .12s ease,box-shadow .12s ease;display:flex;flex-direction:column;gap:12px}
+.branch-card:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(20,35,60,.12)}
+.branch-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.branch-name{font-size:15px;font-weight:650}
+.branch-city{font-size:12px;color:var(--muted);margin-top:2px}
+.badge{display:inline-flex;align-items:center;font-size:11px;font-weight:600;padding:3px 8px;border-radius:20px;white-space:nowrap}
+.badge.ok{background:#e4f2ec;color:var(--ok)}
+.badge.warn{background:#fbeeda;color:var(--warn)}
+.badge.danger{background:#fbe3e1;color:var(--danger)}
+.badge.info{background:#e5eff7;color:var(--info)}
+.badge.neutral{background:var(--chip);color:var(--muted)}
+.branch-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.branch-meta .m{background:#fafbfd;border:1px solid var(--line2);border-radius:8px;padding:7px 9px}
+.branch-meta .m .k{font-size:11px;color:var(--faint)}
+.branch-meta .m .v{font-size:13px;font-weight:600;margin-top:2px}
+.branch-meta .m .v.warn{color:var(--danger)}
+.branch-dir{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:7px}
+progress.ring{width:44px;height:44px}
+.progress-circle{position:relative;width:46px;height:46px;flex:0 0 auto}
+.progress-circle svg{transform:rotate(-90deg)}
+.progress-circle .pc{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+.bar{height:8px;background:var(--line2);border-radius:20px;overflow:hidden;margin-top:6px}
+.bar>span{display:block;height:100%;background:var(--brand);border-radius:20px;transition:width .3s}
+.deadline{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;background:#fafbfd;border:1px solid var(--line2);border-radius:8px;padding:8px 10px}
+
+/* tables */
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;color:var(--muted);font-weight:600;font-size:12px;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px;border-bottom:1px solid var(--line2);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#fafbfd}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel)}
+.table-head{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}
+.pill{display:inline-flex;align-items:center;font-size:11px;font-weight:600;padding:2px 9px;border-radius:20px;white-space:nowrap}
+.pill.done{background:#e4f2ec;color:var(--ok)}
+.pill.inprog{background:#e5eff7;color:var(--info)}
+.pill.todo{background:var(--chip);color:var(--muted)}
+.pill.late{background:#fbe3e1;color:var(--danger)}
+.pill.risk{background:#fbeeda;color:var(--warn)}
+.cell-prog{min-width:120px}
+.cell-prog .bar{height:6px}
+.cell-prog .t{font-size:11px;color:var(--muted);margin-top:3px}
+
+/* filters */
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.fbtn{font-size:12.5px;color:#3b4757;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:6px 13px;cursor:pointer}
+.fbtn:hover{border-color:var(--brand);color:var(--brand)}
+.fbtn.active{background:var(--brand);color:#fff;border-color:var(--brand)}
+
+/* tabs */
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:22px;flex-wrap:wrap}
+.tab{padding:10px 16px;font-size:13.5px;font-weight:500;color:#3b4757;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab:hover{color:var(--brand)}
+.tab.active{color:var(--brand);border-bottom-color:var(--brand);font-weight:600}
+
+/* milestones timeline */
+.milestones{display:flex;flex-direction:column;gap:0;position:relative}
+.milestone{display:flex;gap:14px;position:relative;padding-bottom:18px}
+.milestone:last-child{padding-bottom:0}
+.milestone .rail{display:flex;flex-direction:column;align-items:center;flex:0 0 auto}
+.milestone .dot{width:16px;height:16px;border-radius:50%;background:var(--chip);border:2px solid var(--line);flex:0 0 auto}
+.milestone .line{width:2px;flex:1;background:var(--line2);margin-top:6px}
+.milestone:last-child .line{display:none}
+.milestone.done .dot{background:var(--ok);border-color:var(--ok)}
+.milestone.work .dot{background:var(--info);border-color:var(--info)}
+.milestone.late .dot{background:var(--danger);border-color:var(--danger)}
+.milestone.future .dot{border-style:dashed}
+.milestone .info{flex:1;min-width:0}
+.milestone .q{font-weight:650;font-size:13px}
+.milestone .txt{font-size:12.5px;color:var(--muted);margin-top:2px}
+.milestone .st{font-size:11px;font-weight:600;margin-top:3px;text-transform:uppercase;letter-spacing:.3px}
+
+/* risks */
+.risk{border:1px solid var(--line);border-left:3px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:10px;background:#fafbfd}
+.risk.hi{border-left-color:var(--danger)}
+.risk.mid{border-left-color:var(--warn)}
+.risk.ho{border-left-color:var(--brand);border-color:var(--brand)}
+.risk .rhead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.risk .rtitle{font-weight:600;font-size:13.5px}
+.risk .rmeta{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted);margin-top:8px}
+.risk .rmeta b{color:var(--ink);font-weight:600}
+
+/* spb interaction */
+.spb-block{border:1px solid var(--line);border-radius:10px;padding:0;overflow:hidden;margin-bottom:12px;background:#fafbfd}
+.spb-block .sh{background:var(--panel);border-bottom:1px solid var(--line);padding:11px 14px;font-weight:600;font-size:13.5px;display:flex;align-items:center;gap:8px}
+.spb-block .sh svg{color:var(--brand)}
+.spb-block ul{margin:0;padding:10px 14px 12px;list-style:none}
+.spb-block li{font-size:13px;padding:5px 0;border-bottom:1px dashed var(--line2);display:flex;justify-content:space-between;gap:12px}
+.spb-block li:last-child{border-bottom:none}
+.spb-block li .d{color:var(--faint);white-space:nowrap;font-size:12px}
+
+/* modal */
+.modal-bg{position:fixed;inset:0;background:rgba(15,25,40,.45);display:flex;align-items:center;justify-content:center;padding:20px;z-index:60;opacity:0;pointer-events:none;transition:opacity .15s}
+.modal-bg.open{opacity:1;pointer-events:auto}
+.modal{background:#fff;border-radius:14px;max-width:560px;width:100%;max-height:82vh;overflow:auto;box-shadow:0 20px 60px rgba(10,25,50,.25);padding:22px}
+.modal .mhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px}
+.modal .mhead h4{margin:0;font-size:17px}
+.modal .close{background:none;border:none;font-size:20px;color:var(--faint);cursor:pointer;line-height:1}
+.modal .close:hover{color:var(--ink)}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.kv .k{background:#fafbfd;border:1px solid var(--line2);border-radius:8px;padding:9px 11px}
+.kv .k .a{font-size:11px;color:var(--faint)}
+.kv .k .b{font-size:13px;font-weight:600;margin-top:2px}
+
+/* team */
+.dept{background:#fafbfd;border:1px solid var(--line2);border-radius:10px;padding:14px;margin-bottom:8px}
+.dept .dh{font-weight:600;font-size:13.5px;display:flex;justify-content:space-between;align-items:center}
+.dept .dh small{color:var(--faint);font-weight:500}
+.staff-row{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px dashed var(--line2)}
+.staff-row:last-child{border-bottom:none}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--chip);color:var(--brand);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex:0 0 auto}
+.staff-row .nm{font-weight:600;font-size:13px}
+.staff-row .ps{font-size:12px;color:var(--muted)}
+.staff-row .ct{margin-left:auto;text-align:right;font-size:11.5px;color:var(--faint)}
+
+.empty{padding:26px;text-align:center;color:var(--faint)}
+.notice{background:#eef3fb;border:1px solid #d5e2f4;color:#2c4f83;border-radius:10px;padding:11px 14px;font-size:12.5px;margin:16px 0}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:6px 0 14px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.hr{border:none;border-top:1px solid var(--line2);margin:8px 0}
+.backlink{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);margin-bottom:8px}
+.backlink:hover{color:var(--brand)}
+.small{font-size:12px;color:var(--faint)}
+.avatar-lg{width:56px;height:56px;border-radius:14px;background:var(--chip);color:var(--brand);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px}
+.branch-hero{display:flex;gap:18px;align-items:center;margin-bottom:18px}
+.branch-hero .info{flex:1;min-width:0}
+.branch-hero h1{margin:0;font-size:22px}
+.branch-hero .sub{color:var(--muted);margin-top:3px}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+.kpi .k{font-size:11.5px;color:var(--muted)}
+.kpi .v{font-size:20px;font-weight:700;margin-top:2px}
+.kpi .bar{margin-top:8px}
+
+@media(max-width:1100px){.g8,.g4{grid-template-columns:repeat(2,1fr)}.kpi-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:820px){
+  .layout{flex-direction:column}
+  .sidebar{width:100%;height:auto;position:relative;border-right:none;border-bottom:1px solid var(--line);flex-direction:row;align-items:center;gap:10px;overflow-x:auto;padding:12px 16px}
+  .brand{margin:0;display:none}
+  .nav{flex-direction:row;gap:2px}
+  .nav a{padding:8px 11px;white-space:nowrap;font-size:12.5px}
+  .side-list{display:none}
+  .content{padding:18px 16px 50px}
+  .g8,.g4,.g3,.g2{grid-template-columns:1fr}
+  .topbar{padding:12px 16px}
+  .proto{display:none}
+}
+@media(max-width:600px){.kpi-grid{grid-template-columns:1fr 1fr}.kv{grid-template-columns:1fr}}
+/* ── Филиалы: расширенный экран ── */
+.quick-jump{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:4px 0 22px}
+.qj-btn{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:12px 14px;cursor:pointer;text-align:left;font-family:inherit;transition:border-color .12s,box-shadow .12s;line-height:1.35}
+.qj-btn:hover{border-color:var(--brand);box-shadow:0 3px 10px rgba(20,35,60,.08)}
+.qj-btn .qn{font-size:14px;font-weight:650;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qj-btn .qs{font-size:11.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qj-btn .st-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px}
+.qj-btn .tag{font-size:12px;color:var(--brand);font-weight:650}
+
+.branch-row{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 22px;box-shadow:var(--shadow);margin-bottom:16px;cursor:pointer;transition:transform .12s ease,box-shadow .12s ease;scroll-margin-top:78px}
+.branch-row:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(20,35,60,.12)}
+.br-top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
+.br-name{font-size:17px;font-weight:700;letter-spacing:-.2px}
+.br-city{font-size:12.5px;color:var(--muted);margin-top:3px}
+.br-dir{font-size:12.5px;color:var(--muted);margin-top:9px;display:flex;align-items:center;gap:7px}
+.br-right{display:flex;align-items:center;gap:20px;flex:0 0 auto}
+.br-plan{min-width:190px}
+.br-plan .pl-lbl{font-size:11px;color:var(--faint);margin-bottom:5px}
+.br-plan .pl-val{font-size:15px;font-weight:700;margin-top:4px}
+.br-kpis{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin:18px 0;background:#fafbfd;border:1px solid var(--line2);border-radius:12px;padding:14px 16px}
+.br-kpi .k{font-size:11px;color:var(--faint)}
+.br-kpi .v{font-size:18px;font-weight:700;margin-top:2px;letter-spacing:-.4px}
+.br-kpi .v.warn{color:var(--danger)}
+.br-bottom{display:grid;grid-template-columns:1.1fr 1.4fr .8fr auto;gap:12px;align-items:stretch}
+.br-note{border:1px solid var(--line2);border-radius:10px;padding:10px 12px;background:#fafbfd}
+.br-note .n-t{font-size:10.5px;color:var(--faint);text-transform:uppercase;letter-spacing:.3px;margin-bottom:5px}
+.br-note .n-v{font-size:12.5px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.br-cta{display:flex;align-items:center;justify-content:center;background:var(--chip);border:1px solid var(--line);border-radius:10px;padding:10px 18px;font-weight:650;font-size:12.5px;color:var(--brand);white-space:nowrap;transition:background .12s,color .12s}
+.branch-row:hover .br-cta{background:var(--brand);color:#fff}
+
+/* ── Контроль: читаемые строки ── */
+.ctr-block{padding:0;overflow:hidden}
+.ctr-block .ctr-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
+.ctr-block .ctr-list{display:flex;flex-direction:column}
+.ctr-row{display:grid;grid-template-columns:200px minmax(0,1fr) auto 160px;gap:20px;align-items:center;padding:13px 16px;border-bottom:1px solid var(--line2)}
+.ctr-row:last-child{border-bottom:none}
+.ctr-row:hover{background:#fafbfd}
+.ctr-branch{font-weight:650;font-size:13px;color:var(--ink);line-height:1.3;min-width:0}
+.ctr-branch .b-city{font-size:11px;color:var(--faint);font-weight:400;margin-top:2px}
+.ctr-desc{font-size:12.5px;color:var(--ink);line-height:1.45;min-width:0;overflow-wrap:anywhere}
+.ctr-tag{display:flex;align-items:center;gap:8px;justify-self:end;min-width:0;white-space:nowrap}
+.ctr-date{font-size:12.5px;color:var(--muted);font-weight:600;white-space:nowrap;text-align:right;justify-self:end;min-width:150px}
+@media(max-width:1100px){.ctr-row{grid-template-columns:150px minmax(0,1fr) auto 140px;gap:14px}.ctr-date{min-width:140px}}
+.ctr-block.emphasis{background:#fbfcfe;border:1px solid #cdd9ee}
+.ctr-block.emphasis .ctr-head{background:#eef3fb;border-bottom:1px solid #dbe5f2}
+.ctr-block.emphasis .ctr-head .t{color:var(--brand);font-weight:700}
+
+@media(max-width:1100px){.quick-jump{grid-template-columns:repeat(2,1fr)}.br-kpis{grid-template-columns:repeat(4,1fr)}.br-bottom{grid-template-columns:1fr 1fr}}
+@media(max-width:820px){.br-top{flex-direction:column}.br-right{width:100%;justify-content:space-between;gap:12px}.br-plan{min-width:0;flex:1}.br-bottom{grid-template-columns:1fr}.br-cta{justify-content:flex-start}.ctr-row{grid-template-columns:1fr;gap:6px}.ctr-tag{justify-self:start}.ctr-date{text-align:left}.quick-jump{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.quick-jump{grid-template-columns:1fr}.br-kpis{grid-template-columns:repeat(2,1fr)}}
+/* ── Отчётность ── */
+.rpt-stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:20px}
+.rpt-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.tbl-rpt{border-collapse:separate;border-spacing:0;font-size:13px;min-width:1000px}
+.tbl-rpt th,.tbl-rpt td{padding:11px 12px;border-bottom:1px solid var(--line2)}
+.tbl-rpt th{background:#fafbfd;color:var(--muted);font-weight:600;font-size:12px;text-align:left}
+.tbl-rpt thead th.sticky,.tbl-rpt tbody td.sticky{position:sticky;left:0;background:var(--panel);z-index:3;box-shadow:2px 0 0 var(--line)}
+.tbl-rpt thead th.sticky{z-index:4;background:#fafbfd}
+.tbl-rpt th.rowh{min-width:78px}
+.tbl-rpt td.rpt-cell{cursor:pointer;transition:background .12s;min-width:120px}
+.tbl-rpt td.rpt-cell:hover{background:#f2f6fb}
+.tbl-rpt td.rpt-cell.ov{background:#fdf3f2}
+.rc-st{margin-bottom:5px}
+.rc-dt{font-size:11.5px;color:var(--muted);white-space:nowrap;font-weight:600}
+.rep-branch{font-weight:650;color:var(--brand)}
+.rep-branch:hover{text-decoration:underline}
+.rpt-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted);margin:0 0 18px;align-items:center}
+.rpt-note{background:var(--chip);border:1px solid var(--line2);color:var(--muted);border-radius:10px;padding:9px 12px;font-size:12px;margin-bottom:18px}
+.tbl-rpt-detail{width:100%;border-collapse:collapse;font-size:13px}
+.tbl-rpt-detail th{text-align:left;color:var(--muted);font-weight:600;font-size:12px;padding:9px 10px;border-bottom:1px solid var(--line)}
+.tbl-rpt-detail td{padding:10px;border-bottom:1px solid var(--line2);cursor:pointer}
+.tbl-rpt-detail tbody tr:hover td{background:#fafbfd}
+.overdue-note{background:#fbe9e7;border:1px solid #f0c5c0;color:#8f2f28;border-radius:10px;padding:10px 12px;font-size:12.5px;margin-top:12px;font-weight:600}
+.note-box{background:#fafbfd;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:13px;color:var(--muted)}
+.flbl{display:block;font-size:12px;color:var(--muted);margin:12px 0 4px}
+.fin{width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px;font-family:inherit;background:#fff;color:var(--ink)}
+.fin:focus{outline:none;border-color:var(--brand)}
+.pstage{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px dashed var(--line2)}
+.pstage:last-child{border-bottom:none}
+.pstage .ps-name{font-size:13px;font-weight:600}
+.pstage .ps-req{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px}
+@media(max-width:1100px){.rpt-stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:820px){.rpt-stats{grid-template-columns:1fr 1fr}.tbl-rpt{min-width:1000px}}
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5V6l8-3.5L20 6v13.5"/><path d="M9 10h.01M13 10h.01M9 14h.01M13 14h.01"/><rect x="4" y="19.5" width="16" height="0"/></svg> Филиальная сеть</div>
+      <div class="sub">Организация</div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="nav"><div class="section" style="margin-top:16px">Филиалы</div><div class="side-list" id="sideList"></div></div>
+  </aside>
+  <main class="main">
+    <div class="topbar">
+      <div class="crumb" id="crumb"></div>
+      <div class="proto">Концептуальный прототип · данные демонстрационные</div>
+    </div>
+    <div class="content" id="app"></div>
+  </main>
+</div>
+<div class="modal-bg" id="modalBg"><div class="modal" id="modal"></div></div>
+<script>
+/* ================= ДЕМОНСТРАЦИОННЫЕ ДАННЫЕ ================= */
+const NAMES=["Иванов","Петров","Смирнов","Кузнецов","Соколов","Попов","Лебедев","Козлов","Новиков","Морозов","Волков","Соловьёв","Васильев","Зайцев","Павлов","Семёнов","Голубев","Виноградов","Богданов","Воробьёв","Фёдоров","Михайлов","Беляев","Тарасов","Белов","Комаров","Орлов","Киселёв","Макаров","Андреев"];
+const INITS=["А. В.","М. С.","Д. Н.","Е. П.","И. А.","Н. К.","О. Б.","С. Г.","Т. Л.","В. Р."];
+const POS=["Начальник отдела","Главный специалист","Ведущий специалист","Специалист по цифровым ресурсам","Методист","Координатор мероприятий","Аналитик","Администратор зала","Специалист по работе с партнёрами"];
+function pick(arr,i){return arr[i%arr.length]}
+function mkStaff(n){
+  const a=[];for(let i=0;i<n;i++){const base=i;const nm=pick(NAMES,base+ (n*3));const ini=pick(INITS,base+5);const ps=pick(POS,base+1);
+    a.push({name:nm+" "+ini,pos:ps,phone:"+7 (812) 2"+(300+base*7)+"-"+String(10+base*3).padStart(2,"0")+"-"+String(5+base).padStart(2,"0"),email:nm.toLowerCase().slice(0,4)+base+"@example.org"});}
+  return a;
+}
+
+const DISTRICTS=[
+  {district:"Центральный федеральный округ"},
+  {district:"Северо-Западный федеральный округ"},
+  {district:"Южный федеральный округ"},
+  {district:"Северо-Кавказский федеральный округ"},
+  {district:"Приволжский федеральный округ"},
+  {district:"Уральский федеральный округ"},
+  {district:"Сибирский федеральный округ"},
+  {district:"Дальневосточный федеральный округ"}
+];
+
+const BRANCHES=[
+{
+ id:"cf",name:"Центральный филиал",district:"Центральный федеральный округ",city:"Москва",
+ director:"Чернов Владимир Александрович",launch:"01.03.2023",status:"Развитие",statusCls:"info",
+ phone:"+7 (495) 120-44-10",email:"cf@example.org",headcount:34,vacant:3,
+ desc:"Опорный филиал в столичном регионе: ведёт работу с крупнейшими научными и образовательными учреждениями, курирует межрегиональные проекты и программу расширения залов.",
+ depts:[{name:"Центр партнёрских программ",head:"Соколова М. Н.",size:9},{name:"Отдел цифровых ресурсов",head:"Кузнецов Д. А.",size:11},{name:"Дирекция региональных залов",head:"Лебедева Е. В.",size:8},{name:"Организационный отдел",head:"Попов С. И.",size:6}],
+ goals:[
+  {name:"Открыть новые залы",desc:"Открыть доступ к ресурсам в новых общественных пространствах региона",target:4,actual:2,unit:"зала",deadline:"30.09.2026",status:"В работе",owner:"Лебедева Е. В."},
+  {name:"Партнёрства с учреждениями",desc:"Заключить соглашения с ВУЗами, музеями и библиотеками",target:14,actual:9,unit:"партн.",deadline:"31.12.2026",status:"В работе",owner:"Соколова М. Н."},
+  {name:"Провести мероприятия",desc:"Лекции, семинары и выставки на площадках филиала",target:48,actual:30,unit:"меропр.",deadline:"31.12.2026",status:"В работе",owner:"Попов С. И."}
+ ],
+ tasks:[
+  {id:"cf1",title:"Согласовать договор с МГУ о совместных лекториях",dir:"Партнёрства",deadline:"15.08.2026",owner:"Соколова М. Н.",status:"Есть риск",progress:60,comment:"Блокирует правовая служба, нужен комментарий тела договора"},
+  {id:"cf2",title:"Монтаж и оборудование зала в библиотеке им. Тургенева",dir:"Залы",deadline:"10.09.2026",owner:"Лебедева Е. В.",status:"В работе",progress:70,comment:"Активная фаза работ"},
+  {id:"cf3",title:"Подготовить отчёт по оцифровке за I полугодие",dir:"Цифровые ресурсы",deadline:"01.08.2026",owner:"Кузнецов Д. А.",status:"Просрочено",progress:45,comment:"Сдвиг из-за загрузки сканирования"},
+  {id:"cf4",title:"Запустить цикл открытых лекций «Наследие регионов»",dir:"Мероприятия",deadline:"05.09.2026",owner:"Попов С. И.",status:"В работе",progress:55,comment:"Программа утверждена"},
+  {id:"cf5",title:"Обновить навигацию на сайте филиала",dir:"Цифровые ресурсы",deadline:"20.09.2026",owner:"Кузнецов Д. А.",status:"Не начато",progress:0,comment:"Ожидает макета"},
+  {id:"cf6",title:"Провести обучение администраторов залов",dir:"Залы",deadline:"28.08.2026",owner:"Лебедева Е. В.",status:"Выполнено",progress:100,comment:"Итоги подведены"}
+ ],
+ kpi:{events:30,partners:9,halls:2,users:5400,attendance:7800,digital:62,projects:5,annual:63},
+ milestones:[
+  {q:"Q1",label:"Утверждена структура филиала",status:"done"},
+  {q:"Q2",label:"Сформирована команда, запущены первые залы",status:"done"},
+  {q:"Q3",label:"Выход на партнёрскую программу",status:"work"},
+  {q:"Q4",label:"Вывод на плановый режим работы",status:"future"}
+ ],
+ risks:[
+  {title:"Затягивание согласования партнёрских договоров",level:"Высокий",owner:"Соколова М. Н.",deadline:"20.08.2026",status:"Открыт",needsHO:true,note:"Правовой блок ГУ требует уточнения"},
+  {title:"Риск перегрузки читальных залов в пиковые дни",level:"Средний",owner:"Лебедева Е. В.",deadline:"30.09.2026",status:"Отслеживается",needsHO:false}
+ ],
+ spb:{approvals:["Согласование типового договора партнёрства"],requests:["Запрос на расширение штата отдела цифровых ресурсов"],decisions:["Решение о выделении техники для нового зала"],meetings:["Совещание по партнёрским программам — 18.09.2026"],needsHO:["Разъяснение по лимиту закупок для региональных залов"]}
+},
+{
+ id:"sz",name:"Северо-Западный филиал",district:"Северо-Западный федеральный округ",city:"Великий Новгород",
+ director:"Ветрова Ирина Павловна",launch:"15.05.2023",status:"Работает стабильно",statusCls:"ok",
+ phone:"+7 (816) 244-30-18",email:"sz@example.org",headcount:22,vacant:1,
+ desc:"Филиал в историческом регионе: акцент на оцифровке архивных фондов, работе со школами и муниципальными библиотеками, развитии выездных форматов.",
+ depts:[{name:"Сектор оцифровки",head:"Смирнов А. К.",size:7},{name:"Отдел работы с школами",head:"Голубева Н. С.",size:6},{name:"Администрация и ЗИС",head:"Фёдоров П. Л.",size:5},{name:"Культурно-просветительский сектор",head:"Орлова Т. В.",size:4}],
+ goals:[
+  {name:"Подключить учреждения региона",desc:"Подключить школы и библиотеки к ресурсам Организации",target:26,actual:21,unit:"учрежд.",deadline:"30.09.2026",status:"В работе",owner:"Голубева Н. С."},
+  {name:"Оцифровать архивные материалы",desc:"Ввести в оборот архивные фонды региона",target:1200,actual:940,unit:"ед.",deadline:"31.12.2026",status:"В работе",owner:"Смирнов А. К."},
+  {name:"Провести мероприятия",desc:"Выездные уроки, квизы, лекции для молодежи",target:36,actual:28,unit:"меропр.",deadline:"31.12.2026",status:"В работе",owner:"Орлова Т. В."}
+ ],
+ tasks:[
+  {id:"sz1",title:"Подписать соглашения с 6 школами Великого Новгорода",dir:"Подключение",deadline:"12.08.2026",owner:"Голубева Н. С.",status:"В работе",progress:80,comment:"Два подписания на этой неделе"},
+  {id:"sz2",title:"Оцифровать фонд «Хроники города»",dir:"Оцифровка",deadline:"29.08.2026",owner:"Смирнов А. К.",status:"В работе",progress:55,comment:"В работе над 3-й серией"},
+  {id:"sz3",title:"Провести литературный квиз для старшеклассников",dir:"Мероприятия",deadline:"22.08.2026",owner:"Орлова Т. В.",status:"В работе",progress:50,comment:"Регистрация открыта"},
+  {id:"sz4",title:"Обновить расписание выездных занятий",dir:"Мероприятия",deadline:"06.08.2026",owner:"Орлова Т. В.",status:"Просрочено",progress:40,comment:"Ждём подтверждения площадок"},
+  {id:"sz5",title:"Настроить мониторинг подключённых учреждений",dir:"Цифровые ресурсы",deadline:"30.09.2026",owner:"Смирнов А. К.",status:"Не начато",progress:0,comment:"Запланировано в сентябре"},
+  {id:"sz6",title:"Итоговое мероприятие к юбилею филиала",dir:"Мероприятия",deadline:"15.09.2026",owner:"Орлова Т. В.",status:"Выполнено",progress:100,comment:"Проведено успешно"}
+ ],
+ kpi:{events:28,partners:21,halls:4,users:4600,attendance:6100,digital:58,projects:3,annual:74},
+ milestones:[
+  {q:"Q1",label:"Утверждены цели и штатное расписание",status:"done"},
+  {q:"Q2",label:"Сформирована команда и сеть школ",status:"done"},
+  {q:"Q3",label:"Расширение охвата муниципальных библиотек",status:"work"},
+  {q:"Q4",label:"Выход на плановую загрузку",status:"future"}
+ ],
+ risks:[
+  {title:"Снижение темпов оцифровки из-за сезонной загрузки",level:"Средний",owner:"Смирнов А. К.",deadline:"15.09.2026",status:"Отслеживается",needsHO:false}
+ ],
+ spb:{approvals:["Положение о выездных занятиях"],requests:["Дополнительное финансирование на сканирование"],decisions:["Согласован план оцифровки на осень"],meetings:["Встреча по школьной программе — 25.09.2026"],needsHO:["Решение по лимиту выездных мероприятий"]}
+},
+{
+ id:"yu",name:"Южный филиал",district:"Южный федеральный округ",city:"Ростов-на-Дону",
+ director:"Гончаров Сергей Юрьевич",launch:"10.06.2023",status:"Работает стабильно",statusCls:"ok",
+ phone:"+7 (863) 220-77-05",email:"yu@example.org",headcount:25,vacant:2,
+ desc:"Филиал Юга России: крупный центр по работе с вузами и архивами, развивает направление цифровой грамотности и онлайн-трансляций.",
+ depts:[{name:"Учебно-методический центр",head:"Ткачёва О. Д.",size:8},{name:"Отдел цифровых проектов",head:"Романов К. С.",size:9},{name:"Сектор внешних связей",head:"Бутенко А. И.",size:5},{name:"Архивно-библиотечный сектор",head:"Юдина М. В.",size:3}],
+ goals:[
+  {name:"Совместные проекты с вузами",desc:"Реализовать совместные образовательные проекты",target:8,actual:4,unit:"проект",deadline:"31.12.2026",status:"В работе",owner:"Романов К. С."},
+  {name:"Увеличить онлайн-аудиторию",desc:"Развитие онлайн-трансляций и цифровой грамотности",target:12000,actual:8600,unit:"чел.",deadline:"31.12.2026",status:"В работе",owner:"Ткачёва О. Д."},
+  {name:"Провести мероприятия",desc:"Форумы, конференции, воркшопы",target:40,actual:26,unit:"меропр.",deadline:"31.12.2026",status:"В работе",owner:"Бутенко А. И."}
+ ],
+ tasks:[
+  {id:"yu1",title:"Подготовить программу форума «Цифровое наследие»",dir:"Мероприятия",deadline:"10.09.2026",owner:"Бутенко А. И.",status:"В работе",progress:65,comment:"Спикеры подтверждены"},
+  {id:"yu2",title:"Запустить онлайн-лекторий с Донским ГТУ",dir:"Проекты",deadline:"05.09.2026",owner:"Романов К. С.",status:"В работе",progress:70,comment:"Согласован график"},
+  {id:"yu3",title:"Завершить оцифровку фонда по истории казачества",dir:"Оцифровка",deadline:"20.08.2026",owner:"Юдина М. В.",status:"Просрочено",progress:60,comment:"Перенесено на октябрь"},
+  {id:"yu4",title:"Курс цифровой грамотности для библиотекарей",dir:"Проекты",deadline:"28.08.2026",owner:"Ткачёва О. Д.",status:"Выполнено",progress:100,comment:"Прошли 34 человека"},
+  {id:"yu5",title:"Обновить страницу филиала на портале",dir:"Цифровые ресурсы",deadline:"18.09.2026",owner:"Романов К. С.",status:"В работе",progress:30,comment:"В работе"},
+  {id:"yu6",title:"Сбор заявок на партнёрство от музеев",dir:"Партнёрства",deadline:"15.09.2026",owner:"Бутенко А. И.",status:"Не начато",progress:0,comment:"Старт после форума"}
+ ],
+ kpi:{events:26,partners:12,halls:3,users:6000,attendance:6800,digital:66,projects:4,annual:71},
+ milestones:[
+  {q:"Q1",label:"Утверждение структуры и дорожной карты",status:"done"},
+  {q:"Q2",label:"Формирование команды, старт трансляций",status:"done"},
+  {q:"Q3",label:"Развёртывание учебно-методического центра",status:"work"},
+  {q:"Q4",label:"Выход на партнёрскую сеть вузов",status:"future"}
+ ],
+ risks:[
+  {title:"Отставание по оцифровке краеведческих фондов",level:"Средний",owner:"Юдина М. В.",deadline:"15.10.2026",status:"Открыт",needsHO:false}
+ ],
+ spb:{approvals:["Регламент онлайн-трансляций"],requests:["Запрос на обновление оборудования для стриминга"],decisions:["Утверждён план цифровой грамотности"],meetings:["Совещание по онлайн-проектам — 22.09.2026"],needsHO:["Выделение канала для бесперебойного вещания"]}
+},
+{
+ id:"sk",name:"Северо-Кавказский филиал",district:"Северо-Кавказский федеральный округ",city:"Пятигорск",
+ director:"Алиев Тимур Магомедович",launch:"05.09.2023",status:"Запуск",statusCls:"info",
+ phone:"+7 (879) 330-11-42",email:"sk@example.org",headcount:14,vacant:5,
+ desc:"Новый филиал на этапе развёртывания: формируется команда, открываются первые залы, выстраивается работа с национальными сообществами и молодёжью.",
+ depts:[{name:"Организационная группа",head:"Алиев Т. М.",size:5},{name:"Сектор залов",head:"Керимова Л. А.",size:5},{name:"Группа оцифровки",head:"Джабраилов Р. С.",size:4}],
+ goals:[
+  {name:"Открыть стартовые залы",desc:"Открыть первые читальные залы в регионе",target:3,actual:1,unit:"зала",deadline:"30.11.2026",status:"В работе",owner:"Керимова Л. А."},
+  {name:"Сформировать команду",desc:"Укомплектовать штат филиала",target:19,actual:14,unit:"чел.",deadline:"31.10.2026",status:"В работе",owner:"Алиев Т. М."},
+  {name:"Партнёрства с учреждениями",desc:"Договоры с вузами и домами культуры",target:10,actual:3,unit:"партн.",deadline:"31.12.2026",status:"В работе",owner:"Алиев Т. М."}
+ ],
+ tasks:[
+  {id:"sk1",title:"Открыть зал в национальной библиотеке КБР",dir:"Залы",deadline:"30.09.2026",owner:"Керимова Л. А.",status:"В работе",progress:45,comment:"Идёт оснащение"},
+  {id:"sk2",title:"Провести собеседования с кандидатами",dir:"Команда",deadline:"20.09.2026",owner:"Алиев Т. М.",status:"В работе",progress:60,comment:"4 кандидата на очереди"},
+  {id:"sk3",title:"Запустить первую открытую лекцию",dir:"Мероприятия",deadline:"15.09.2026",owner:"Керимова Л. А.",status:"Есть риск",progress:20,comment:"Площадка под вопросом"},
+  {id:"sk4",title:"Заключить пилотный договор с Домом культуры",dir:"Партнёрства",deadline:"25.09.2026",owner:"Алиев Т. М.",status:"Не начато",progress:0,comment:"Проект договора на согласовании"},
+  {id:"sk5",title:"План капитального оснащения зала",dir:"Залы",deadline:"12.09.2026",owner:"Керимова Л. А.",status:"Выполнено",progress:100,comment:"Смета подписана"},
+  {id:"sk6",title:"Согласовать график командировок в регион",dir:"Команда",deadline:"18.09.2026",owner:"Алиев Т. М.",status:"Просрочено",progress:50,comment:"Сдвиг в расписании"}
+ ],
+ kpi:{events:4,partners:3,halls:1,users:800,attendance:900,digital:20,projects:1,annual:18},
+ milestones:[
+  {q:"Q1",label:"Утверждена структура и смета",status:"done"},
+  {q:"Q2",label:"Начато развёртывание, набор команды",status:"done"},
+  {q:"Q3",label:"Открытие первых залов",status:"work"},
+  {q:"Q4",label:"Запуск ключевых сервисов",status:"future"}
+ ],
+ risks:[
+  {title:"Отставание по срокам открытия залов",level:"Высокий",owner:"Керимова Л. А.",deadline:"30.09.2026",status:"Открыт",needsHO:true,note:"Необходима поддержка по логистике оборудования"},
+  {title:"Дефицит квалифицированных кадров в регионе",level:"Высокий",owner:"Алиев Т. М.",deadline:"31.10.2026",status:"Открыт",needsHO:true,note:"Требуется решение ГУ по мотивации"},
+  {title:"Слабая готовность площадок к проведению мероприятий",level:"Средний",owner:"Керимова Л. А.",deadline:"15.09.2026",status:"Отслеживается",needsHO:false}
+ ],
+ spb:{approvals:["Типовой договор для Домов культуры"],requests:["Запрос на командировочный фонд для набора кадров"],decisions:["Одобрение сметы оснащения первого зала"],meetings:["Онлайн-встреча по запуску — 21.09.2026"],needsHO:["Куратор от ГУ для сопровождения этапа запуска"]}
+},
+{
+ id:"pfo",name:"Приволжский филиал",district:"Приволжский федеральный округ",city:"Казань",
+ director:"Гареева Альфия Рустемовна",launch:"20.04.2023",status:"Развитие",statusCls:"info",
+ phone:"+7 (843) 300-88-12",email:"pfo@example.org",headcount:27,vacant:2,
+ desc:"Филиал Поволжья: сильный уклон в межкультурные проекты, работу с национальными библиотеками и развитие мобильных залов.",
+ depts:[{name:"Отдел межкультурных проектов",head:"Хабибуллина Л. Р.",size:9},{name:"Сектор мобильных залов",head:"Ильдар У. Ф.",size:7},{name:"Отдел цифровой активности",head:"Санников А. Ю.",size:8},{name:"Администрация",head:"Гареева А. Р.",size:3}],
+ goals:[
+  {name:"Мобильные залы на выезде",desc:"Организовать выездные мобильные залы по региону",target:12,actual:7,unit:"зал",deadline:"30.09.2026",status:"В работе",owner:"Ильдар У. Ф."},
+  {name:"Межкультурные проекты",desc:"Совместные проекты с национальными сообществами",target:9,actual:6,unit:"проект",deadline:"31.12.2026",status:"В работе",owner:"Хабибуллина Л. Р."},
+  {name:"Подключить учреждения",desc:"Подключение библиотек и школ к ресурсам",target:22,actual:16,unit:"учрежд.",deadline:"31.12.2026",status:"В работе",owner:"Санников А. Ю."}
+ ],
+ tasks:[
+  {id:"pfo1",title:"Выездной мобильный зал на фестиваль «Дружба»",dir:"Мобильные залы",deadline:"28.08.2026",owner:"Ильдар У. Ф.",status:"В работе",progress:65,comment:"Логистика под контролем"},
+  {id:"pfo2",title:"Подписать соглашение с национальной библиотекой",dir:"Партнёрства",deadline:"19.09.2026",owner:"Хабибуллина Л. Р.",status:"В работе",progress:40,comment:"На согласовании"},
+  {id:"pfo3",title:"Подключить 5 новых библиотек к порталу",dir:"Подключение",deadline:"26.08.2026",owner:"Санников А. Ю.",status:"Просрочено",progress:55,comment:"Технические сложности"},
+  {id:"pfo4",title:"Подготовка выставки «Культура народов Поволжья»",dir:"Мероприятия",deadline:"10.09.2026",owner:"Хабибуллина Л. Р.",status:"В работе",progress:75,comment:"Экспонаты собираются"},
+  {id:"pfo5",title:"Запустить онлайн-викторину для школ",dir:"Мероприятия",deadline:"30.09.2026",owner:"Санников А. Ю.",status:"Не начато",progress:0,comment:"Анонс после каникул"},
+  {id:"pfo6",title:"Оптимизация маршрутов мобильных залов",dir:"Мобильные залы",deadline:"14.09.2026",owner:"Ильдар У. Ф.",status:"Выполнено",progress:100,comment:"Маршруты пересмотрены"}
+ ],
+ kpi:{events:22,partners:16,halls:7,users:3800,attendance:5200,digital:54,projects:6,annual:66},
+ milestones:[
+  {q:"Q1",label:"Сформирована структура и цели",status:"done"},
+  {q:"Q2",label:"Запущены мобильные залы стартовой фазы",status:"done"},
+  {q:"Q3",label:"Расширение межкультурных проектов",status:"work"},
+  {q:"Q4",label:"Выход на плановую загрузку",status:"future"}
+ ],
+ risks:[
+  {title:"Технические сложности при подключении библиотек",level:"Средний",owner:"Санников А. Ю.",deadline:"20.09.2026",status:"Открыт",needsHO:false}
+ ],
+ spb:{approvals:["Регламент работы мобильных залов"],requests:["Запрос на ПО для выездных терминалов"],decisions:["Одобрена программа фестиваля"],meetings:["Совещание по мобильным залам — 24.09.2026"],needsHO:["Согласование типовой инструкции мобильного зала"]}
+},
+{
+ id:"ural",name:"Уральский филиал",district:"Уральский федеральный округ",city:"Екатеринбург",
+ director:"Миронов Павел Геннадьевич",launch:"12.07.2023",status:"Работает стабильно",statusCls:"ok",
+ phone:"+7 (343) 311-25-60",email:"ural@example.org",headcount:21,vacant:1,
+ desc:"Филиал Урала: устойчивая операционная модель, развитая программа промышленных партнёрств и цифровых образовательных инициатив для предприятий региона.",
+ depts:[{name:"Отдел корпоративных партнёрств",head:"Шестаков В. Н.",size:7},{name:"Сектор цифровых образовательных программ",head:"Королёва Ю. Б.",size:8},{name:"Отдел мероприятий",head:"Шубина Д. М.",size:6}],
+ goals:[
+  {name:"Промышленные партнёрства",desc:"Соглашения с предприятиями и корпорациями Урала",target:15,actual:11,unit:"партн.",deadline:"31.12.2026",status:"В работе",owner:"Шестаков В. Н."},
+  {name:"Образовательные программы",desc:"Внедрить программы для технических вузов и предприятий",target:7,actual:4,unit:"прогр.",deadline:"31.12.2026",status:"В работе",owner:"Королёва Ю. Б."},
+  {name:"Провести мероприятия",desc:"Лекции, экскурсии, деловые сессии",target:34,actual:25,unit:"меропр.",deadline:"31.12.2026",status:"В работе",owner:"Шубина Д. М."}
+ ],
+ tasks:[
+  {id:"u1",title:"Закрыть соглашение с металлургическим предприятием",dir:"Партнёрства",deadline:"21.09.2026",owner:"Шестаков В. Н.",status:"В работе",progress:70,comment:"Договор в финале"},
+  {id:"u2",title:"Запустить программу для технического университета",dir:"Проекты",deadline:"27.08.2026",owner:"Королёва Ю. Б.",status:"Выполнено",progress:100,comment:"Первый модуль прошёл"},
+  {id:"u3",title:"Провести деловую сессию с УБР",dir:"Мероприятия",deadline:"30.08.2026",owner:"Шубина Д. М.",status:"В работе",progress:60,comment:"Площадка подтверждена"},
+  {id:"u4",title:"Обновить предложение для корпоративных клиентов",dir:"Партнёрства",deadline:"11.09.2026",owner:"Шестаков В. Н.",status:"В работе",progress:45,comment:"В работе"},
+  {id:"u5",title:"Подготовить вторую образовательную программу",dir:"Проекты",deadline:"25.09.2026",owner:"Королёва Ю. Б.",status:"Не начато",progress:0,comment:"Старт после завершения первой"},
+  {id:"u6",title:"Отчёт по мероприятиям за II квартал",dir:"Мероприятия",deadline:"05.08.2026",owner:"Шубина Д. М.",status:"Просрочено",progress:50,comment:"Сдвиг из-за перегрузки"}
+ ],
+ kpi:{events:25,partners:11,halls:3,users:4300,attendance:5900,digital:60,projects:4,annual:72},
+ milestones:[
+  {q:"Q1",label:"Утверждена структура, запуск операционной модели",status:"done"},
+  {q:"Q2",label:"Команда сформирована, старт программ",status:"done"},
+  {q:"Q3",label:"Расширение промышленных партнёрств",status:"work"},
+  {q:"Q4",label:"Выход на плановый режим",status:"future"}
+ ],
+ risks:[
+  {title:"Зависимость от ограниченного круга партнёров-предприятий",level:"Средний",owner:"Шестаков В. Н.",deadline:"30.09.2026",status:"Отслеживается",needsHO:false}
+ ],
+ spb:{approvals:["Формат корпоративных соглашений"],requests:["Запрос на методическую поддержку программ"],decisions:["Одобрена программа первого модуля"],meetings:["Встреча по корпоративным партнёрствам — 17.09.2026"],needsHO:["Единый регламент работы с предприятиями"]}
+},
+{
+ id:"sib",name:"Сибирский филиал",district:"Сибирский федеральный округ",city:"Новосибирск",
+ director:"Климова Ольга Валерьевна",launch:"02.09.2023",status:"Есть риски",statusCls:"danger",
+ phone:"+7 (383) 210-44-72",email:"sib@example.org",headcount:18,vacant:3,
+ desc:"Крупный территориально распределённый филиал: работа с удалёнными площадками, устойчивость инфраструктуры и логистика выездных мероприятий — приоритеты.",
+ depts:[{name:"Отдел региональных площадок",head:"Шмидт К. Э.",size:7},{name:"Сектор инфраструктуры и ИТ",head:"Барсуков Г. Д.",size:6},{name:"Отдел мероприятий",head:"Фадеева А. П.",size:5}],
+ goals:[
+  {name:"Развить региональные площадки",desc:"Охватить удалённые точки региона",target:10,actual:4,unit:"площ.",deadline:"31.12.2026",status:"Есть риск",owner:"Шмидт К. Э."},
+  {name:"Обеспечить инфраструктуру",desc:"Устойчивая работа ИТ и связь с удалёнными залами",target:100,actual:78,unit:"%",deadline:"31.12.2026",status:"В работе",owner:"Барсуков Г. Д."},
+  {name:"Провести мероприятия",desc:"Выездные мероприятия по территориям",target:30,actual:14,unit:"меропр.",deadline:"31.12.2026",status:"Есть риск",owner:"Фадеева А. П."}
+ ],
+ tasks:[
+  {id:"sib1",title:"Развернуть удалённую площадку в Томске",dir:"Площадки",deadline:"30.08.2026",owner:"Шмидт К. Э.",status:"Есть риск",progress:40,comment:"Задержка поставки оборудования"},
+  {id:"sib2",title:"Стабилизировать связь с удалёнными залами",dir:"Инфраструктура",deadline:"20.09.2026",owner:"Барсуков Г. Д.",status:"В работе",progress:55,comment:"Тесты канала"},
+  {id:"sib3",title:"Выездное мероприятие в Барнауле",dir:"Мероприятия",deadline:"05.09.2026",owner:"Фадеева А. П.",status:"Просрочено",progress:30,comment:"Перенесено из-за логистики"},
+  {id:"sib4",title:"Аудит ИТ-инфраструктуры залов",dir:"Инфраструктура",deadline:"26.09.2026",owner:"Барсуков Г. Д.",status:"В работе",progress:40,comment:"Сбор данных"},
+  {id:"sib5",title:"Подписать соглашение с ТГУ",dir:"Площадки",deadline:"16.09.2026",owner:"Шмидт К. Э.",status:"В работе",progress:50,comment:"В работе"},
+  {id:"sib6",title:"Отчёт по территории НСО",dir:"Мероприятия",deadline:"01.09.2026",owner:"Фадеева А. П.",status:"Выполнено",progress:100,comment:"Подведён"}
+ ],
+ kpi:{events:14,partners:8,halls:4,users:2900,attendance:3400,digital:42,projects:2,annual:44},
+ milestones:[
+  {q:"Q1",label:"Утверждена структура и целобаза",status:"done"},
+  {q:"Q2",label:"Формирование команды, старт площадок",status:"done"},
+  {q:"Q3",label:"Развёртывание удалённых площадок",status:"work"},
+  {q:"Q4",label:"Стабилизация инфраструктуры",status:"late"}
+ ],
+ risks:[
+  {title:"Задержка поставок оборудования для удалённых залов",level:"Высокий",owner:"Шмидт К. Э.",deadline:"15.09.2026",status:"Открыт",needsHO:true,note:"Необходима помощь ГУ по закупкам"},
+  {title:"Срыв выездных мероприятий из-за логистики",level:"Средний",owner:"Фадеева А. П.",deadline:"05.09.2026",status:"Открыт",needsHO:false},
+  {title:"Нестабильность связи с удалёнными точками",level:"Высокий",owner:"Барсуков Г. Д.",deadline:"20.09.2026",status:"Открыт",needsHO:true,note:"Требуется решение по резервному каналу"}
+ ],
+ spb:{approvals:["График закупок оборудования"],requests:["Экстренный запрос на резервный канал связи"],decisions:["Одобрено перенаправление части бюджета"],meetings:["Встреча по инфраструктуре — 23.09.2026"],needsHO:["Приоритетное решение по закупкам и каналу связи"]}
+},
+{
+ id:"dv",name:"Дальневосточный филиал",district:"Дальневосточный федеральный округ",city:"Владивосток",
+ director:"Соболева Наталья Игоревна",launch:"18.10.2023",status:"Запуск",statusCls:"info",
+ phone:"+7 (423) 200-66-31",email:"dv@example.org",headcount:11,vacant:4,
+ desc:"Самый молодой и отдалённый филиал: формируется с нуля в условиях высокой удалённости. Приоритет — запуск первых залов и установление связей с региональными учреждениями.",
+ depts:[{name:"Группа запуска",head:"Соболева Н. И.",size:4},{name:"Сектор залов",head:"Ширяев М. Д.",size:4},{name:"Группа партнёрств",head:"Ким Е. С.",size:3}],
+ goals:[
+  {name:"Открыть первые залы",desc:"Открыть первые залы во Владивостоке и Приморье",target:2,actual:0,unit:"зала",deadline:"30.11.2026",status:"Есть риск",owner:"Ширяев М. Д."},
+  {name:"Сформировать команду",desc:"Укомплектовать штат филиала",target:15,actual:11,unit:"чел.",deadline:"31.10.2026",status:"В работе",owner:"Соболева Н. И."},
+  {name:"Партнёрства с учреждениями",desc:"Договоры с вузами и музеями Дальнего Востока",target:9,actual:2,unit:"партн.",deadline:"31.12.2026",status:"В работе",owner:"Ким Е. С."}
+ ],
+ tasks:[
+  {id:"dv1",title:"Подготовить помещение первого зала",dir:"Залы",deadline:"30.09.2026",owner:"Ширяев М. Д.",status:"Есть риск",progress:25,comment:"Помещение требует ремонта"},
+  {id:"dv2",title:"Провести собеседования и офферы",dir:"Команда",deadline:"15.09.2026",owner:"Соболева Н. И.",status:"В работе",progress:55,comment:"Идёт подбор"},
+  {id:"dv3",title:"Заключить пилотное соглашение с ДВФУ",dir:"Партнёрства",deadline:"27.09.2026",owner:"Ким Е. С.",status:"В работе",progress:45,comment:"Обсуждение условий"},
+  {id:"dv4",title:"Концепция открытия зала в музее",dir:"Залы",deadline:"22.09.2026",owner:"Ширяев М. Д.",status:"В работе",progress:40,comment:"В работе"},
+  {id:"dv5",title:"Согласовать командировочный план",dir:"Команда",deadline:"08.09.2026",owner:"Соболева Н. И.",status:"Просрочено",progress:50,comment:"Сдвиг"},
+  {id:"dv6",title:"Стартовое мероприятие-анонс",dir:"Мероприятия",deadline:"30.09.2026",owner:"Ким Е. С.",status:"Не начато",progress:0,comment:"Запланировано"}
+ ],
+ kpi:{events:2,partners:2,halls:0,users:400,attendance:500,digital:12,projects:0,annual:12},
+ milestones:[
+  {q:"Q1",label:"Утверждение структуры и приказ о запуске",status:"done"},
+  {q:"Q2",label:"Набор команды, подготовка площадок",status:"work"},
+  {q:"Q3",label:"Открытие первого зала",status:"work"},
+  {q:"Q4",label:"Вывод на плановый режим",status:"future"}
+ ],
+ risks:[
+  {title:"Задержка ремонта помещения для первого зала",level:"Высокий",owner:"Ширяев М. Д.",deadline:"30.09.2026",status:"Открыт",needsHO:true,note:"Требуется решение по бюджету ремонта"},
+  {title:"Трудности подбора кадров из-за удалённости",level:"Высокий",owner:"Соболева Н. И.",deadline:"31.10.2026",status:"Открыт",needsHO:true,note:"Нужна мотивационная программа"},
+  {title:"Логистические риски поставок на Дальний Восток",level:"Средний",owner:"Ширяев М. Д.",deadline:"20.10.2026",status:"Отслеживается",needsHO:false}
+ ],
+ spb:{approvals:["Смета ремонта первого зала"],requests:["Запрос на увеличение командировочного фонда"],decisions:["Одобрена концепция стартового зала"],meetings:["Встреча по запуску — 19.09.2026"],needsHO:["Назначение куратора ГУ и ускоренное согласование закупок"]}
+}
+];
+
+/* расширяем филиалы вымышленными сотрудниками */
+BRANCHES.forEach(b=>{
+  b.staff=mkStaff(b.headcount);b.vacant=b.vacant||0;
+  b.statusCls=b.statusCls||(b.status==="Работает стабильно"?"ok":b.status==="Есть риски"?"danger":b.status==="Запуск"?"info":"warn");
+});
+
+const NET={name:"Филиальная сеть Организации"};
+const STATUS_META={
+ "Не начато":{cls:"todo"},"В работе":{cls:"inprog"},"Выполнено":{cls:"done"},
+ "Просрочено":{cls:"late"},"Есть риск":{cls:"risk"}
+};
+
+/* ============ МОДЕЛЬ ОТЧЁТНОСТИ (демонстрационная) ============ */
+const DEMO_TODAY="2026-09-10";
+const REPORT_OVERRIDES={};
+function addDays(anchor,days){const d=new Date(anchor+"T00:00:00");d.setDate(d.getDate()+days);return d;}
+function fmt(d){return String(d.getDate()).padStart(2,"0")+"."+String(d.getMonth()+1).padStart(2,"0")+"."+d.getFullYear();}
+const DEMO_TODAY_TS=addDays(DEMO_TODAY,0).getTime();
+const REPORT_DIRS=[
+ {key:"plan",label:"Выполнение плана",short:"План"},
+ {key:"events",label:"Мероприятия",short:"Мероприятия"},
+ {key:"partners",label:"Партнёрства",short:"Партнёры"},
+ {key:"halls",label:"Новые залы",short:"Залы"},
+ {key:"audience",label:"Аудитория / пользователи",short:"Аудитория"},
+ {key:"projects",label:"Проекты",short:"Проекты"},
+ {key:"risks",label:"Риски",short:"Риски"}
+];
+const RSTATUS_LABEL={предоставлено:"Предоставлено",ожидается:"Ожидается",просрочено:"Просрочено","на проверке":"На проверке","требует дополнения":"Требует дополнения","не предусмотрено":"Не предусмотрено"};
+const RSTATUS_META={
+ "Предоставлено":{cls:"done"},"Ожидается":{cls:"inprog"},"Просрочено":{cls:"late"},"На проверке":{cls:"info"},"Требует дополнения":{cls:"risk"},"Не предусмотрено":{cls:"neutral"}
+};
+function fmtPeriodType(t){return {ежемесячно:"Ежемесячно",ежеквартально:"Ежеквартально",ежегодно:"Ежегодно","по завершении этапа":"По завершении этапа","по отдельному сроку":"По отдельному сроку"}[t]||t;}
+function dirLabel(d){const f=REPORT_DIRS.find(x=>x.key===d);return f?f.label:d;}
+function dirShort(d){const f=REPORT_DIRS.find(x=>x.key===d);return f?f.short:d;}
+function rep(bid,dir,status,dueOff,provOff,who,updOff,comment,period,periodType){
+ return {key:bid+"|"+dir,bid,dir,status,dueOff,provOff,who,updOff,comment:comment||"—",period:period||"Сентябрь 2026",periodType:periodType||"ежемесячно"};
+}
+const M="Сентябрь 2026",Q="3 квартал 2026";
+const REPORTING=[
+ // Центральный
+ rep("cf","plan","предоставлено",-8,-9,"Чернов В. А.",-5,"Показатели выполнения плана подтверждены"),
+ rep("cf","events","предоставлено",-6,-7,"Попов С. И.",-4,"Состав и охват мероприятий подтверждены"),
+ rep("cf","partners","на проверке",-3,-4,"Соколова М. Н.",-1,"Пакет предоставлен, ожидает подтверждения",Q,"ежеквартально"),
+ rep("cf","halls","предоставлено",-15,-16,"Лебедева Е. В.",-5,"Введены 2 зала, данные актуальны"),
+ rep("cf","audience","предоставлено",-5,-6,"Кузнецов Д. А.",-3,"Показатели аудитории подтверждены"),
+ rep("cf","projects","ожидается",12,null,"Соколова М. Н.",null,"Формируется промежуточная сводка",Q,"ежеквартально"),
+ rep("cf","risks","требует дополнения",-2,-3,"Чернов В. А.",-1,"Не хватает данных по двум открытым рискам"),
+ // Северо-Западный
+ rep("sz","plan","предоставлено",-9,-10,"Ветрова И. П.",-5,"План по региону подтверждён"),
+ rep("sz","events","предоставлено",-7,-8,"Орлова Т. В.",-4,"Программа мероприятий подтверждена"),
+ rep("sz","partners","предоставлено",-6,-7,"Голубева Н. С.",-3,"Соглашения с учреждениями подтверждены"),
+ rep("sz","halls","предоставлено",-12,-13,"Ветрова И. П.",-6,"Данные по залам актуальны"),
+ rep("sz","audience","предоставлено",-6,-7,"Смирнов А. К.",-3,"Показатели аудитории подтверждены"),
+ rep("sz","projects","на проверке",-1,-2,"Ветрова И. П.",-1,"Сводка по проекту направлена",Q,"ежеквартально"),
+ rep("sz","risks","предоставлено",-4,-5,"Ветрова И. П.",-3,"Перечень рисков подтверждён"),
+ // Южный
+ rep("yu","plan","предоставлено",-9,-10,"Гончаров С. Ю.",-6,"План подтверждён"),
+ rep("yu","events","предоставлено",-8,-9,"Бутенко А. И.",-4,"Мероприятия подтверждены"),
+ rep("yu","partners","предоставлено",-6,-7,"Романов К. С.",-3,"Партнёры подтверждены"),
+ rep("yu","halls","предоставлено",-11,-12,"Юдина М. В.",-5,"Данные по залам актуальны"),
+ rep("yu","audience","предоставлено",-5,-6,"Ткачёва О. Д.",-3,"Аудитория подтверждена"),
+ rep("yu","projects","на проверке",-2,-3,"Романов К. С.",-1,"Ожидает проверки",Q,"ежеквартально"),
+ rep("yu","risks","требует дополнения",-1,-2,"Гончаров С. Ю.",-1,"Уточнить сроки по одному риску"),
+ // Северо-Кавказский (запуск)
+ rep("sk","plan","просрочено",-5,null,"Алиев Т. М.",null,"Сведения о выполнении плана не предоставлены"),
+ rep("sk","events","ожидается",6,null,"Керимова Л. А.",null,"Отчёт формируется после первого мероприятия"),
+ rep("sk","partners","просрочено",-3,null,"Алиев Т. М.",null,"Данные о партнёрствах не предоставлены"),
+ rep("sk","halls","предоставлено",-14,-15,"Керимова Л. А.",-6,"Отчёт по первому залу представлен"),
+ rep("sk","audience","ожидается",10,null,"Керимова Л. А.",null,"Показатели будут доступны позже"),
+ rep("sk","projects","не предусмотрено",0,null,null,null,"Направление не предусмотрено в текущем периоде","—","по отдельному сроку"),
+ rep("sk","risks","требует дополнения",-2,-3,"Алиев Т. М.",-1,"Уточнить уровень по двум рискам"),
+ // Приволжский
+ rep("pfo","plan","предоставлено",-7,-8,"Гареева А. Р.",-4,"План подтверждён"),
+ rep("pfo","events","предоставлено",-6,-7,"Хабибуллина Л. Р.",-3,"Мероприятия подтверждены"),
+ rep("pfo","partners","на проверке",-2,-3,"Ильдар У. Ф.",-1,"Ожидает проверки"),
+ rep("pfo","halls","предоставлено",-10,-11,"Ильдар У. Ф.",-5,"Данные по мобильным залам актуальны"),
+ rep("pfo","audience","предоставлено",-4,-5,"Санников А. Ю.",-2,"Аудитория подтверждена"),
+ rep("pfo","projects","на проверке",-1,-2,"Хабибуллина Л. Р.",-1,"Ожидает проверки",Q,"ежеквартально"),
+ rep("pfo","risks","требует дополнения",-1,-2,"Гареева А. Р.",-1,"Уточнить статус по техническим сложностям"),
+ // Уральский
+ rep("ural","plan","предоставлено",-8,-9,"Миронов П. Г.",-5,"План подтверждён"),
+ rep("ural","events","предоставлено",-7,-8,"Шубина Д. М.",-4,"Мероприятия подтверждены"),
+ rep("ural","partners","предоставлено",-6,-7,"Шестаков В. Н.",-3,"Корпоративные партнёры подтверждены"),
+ rep("ural","halls","предоставлено",-13,-14,"Королёва Ю. Б.",-6,"Данные по залам актуальны"),
+ rep("ural","audience","предоставлено",-5,-6,"Королёва Ю. Б.",-3,"Аудитория подтверждена"),
+ rep("ural","projects","предоставлено",-4,-5,"Шестаков В. Н.",-2,"Программа подтверждена",Q,"ежеквартально"),
+ rep("ural","risks","предоставлено",-3,-4,"Миронов П. Г.",-2,"Перечень рисков подтверждён"),
+ // Сибирский (риски)
+ rep("sib","plan","просрочено",-6,null,"Климова О. В.",null,"Сведения о выполнении плана не предоставлены"),
+ rep("sib","events","просрочено",-4,null,"Фадеева А. П.",null,"Отчёт по мероприятиям не предоставлен"),
+ rep("sib","partners","на проверке",1,null,"Шмидт К. Э.",null,"Направлен, срок ещё не наступил"),
+ rep("sib","halls","предоставлено",-14,-15,"Барсуков Г. Д.",-6,"Данные по залам актуальны"),
+ rep("sib","audience","просрочено",-3,null,"Климова О. В.",null,"Показатели аудитории не предоставлены"),
+ rep("sib","projects","ожидается",14,null,"Шмидт К. Э.",null,"Формируется сводка",Q,"ежеквартально"),
+ rep("sib","risks","требует дополнения",-1,-2,"Климова О. В.",-1,"Уточнить инфраструктурные риски"),
+ // Дальневосточный (запуск)
+ rep("dv","plan","просрочено",-5,null,"Соболева Н. И.",null,"Сведения о выполнении плана не предоставлены"),
+ rep("dv","events","ожидается",8,null,"Ким Е. С.",null,"Отчёт после стартового мероприятия"),
+ rep("dv","partners","предоставлено",-7,-8,"Ким Е. С.",-4,"Пилотные соглашения подтверждены"),
+ rep("dv","halls","просрочено",-2,null,"Ширяев М. Д.",null,"Отчёт по залам не предоставлен"),
+ rep("dv","audience","ожидается",11,null,"Соболева Н. И.",null,"Показатели будут доступны позже"),
+ rep("dv","projects","не предусмотрено",0,null,null,null,"Направление не предусмотрено в текущем периоде","—","по отдельному сроку"),
+ rep("dv","risks","предоставлено",-6,-7,"Соболева Н. И.",-3,"Перечень рисков подтверждён")
+];
+const REPORT_PROJECTS=[
+ {bid:"sk",name:"Создание регионального образовательного центра",stages:[
+  {name:"Подготовка",requires:false},
+  {name:"Формирование команды",requires:false},
+  {name:"Запуск пилота",requires:true,status:"На проверке",dueOff:-6,provOff:-8},
+  {name:"Основной запуск",requires:true,status:"Ожидается",dueOff:25,provOff:null}
+ ]},
+ {bid:"ural",name:"Образовательная программа для технических вузов",stages:[
+  {name:"Методическая подготовка",requires:false},
+  {name:"Запуск пилотного модуля",requires:true,status:"Предоставлено",dueOff:-12,provOff:-13},
+  {name:"Тиражирование",requires:false}
+ ]}
+];
+function reportStatus(it){
+ if(REPORT_OVERRIDES[it.key])return REPORT_OVERRIDES[it.key].status;
+ return RSTATUS_LABEL[it.status]||it.status;
+}
+function repApplicable(){return REPORTING.filter(it=>reportStatus(it)!=="Не предусмотрено");}
+function overdueReports(){
+ const out=[];REPORTING.forEach(it=>{if(reportStatus(it)==="Просрочено"){const b=BRANCHES.find(x=>x.id===it.bid);const due=addDays(DEMO_TODAY,it.dueOff);const days=Math.max(0,Math.round((DEMO_TODAY_TS-due.getTime())/86400000));out.push({b,it,due,days});}});
+ return out;
+}
+
+/* ============ производные показатели по сети (вычисляются из DATA) ============ */
+function activeTasks(b){return b.tasks.filter(t=>t.status!=="Выполнено").length}
+function overdueTasks(b){return b.tasks.filter(t=>t.status==="Просрочено"||t.status==="Есть риск").length}
+function currentRisks(b){return b.risks.filter(r=>r.status!=="Закрыт").length}
+function highRisks(b){return b.risks.filter(r=>r.level==="Высокий"&&r.status!=="Закрыт")}
+function netStats(){
+  const n=BRANCHES.length;
+  const annual=BRANCHES.reduce((s,b)=>s+b.kpi.annual,0)/n;
+  const active=BRANCHES.reduce((s,b)=>s+activeTasks(b),0);
+  const overdue=BRANCHES.reduce((s,b)=>s+overdueTasks(b),0);
+  const risks=BRANCHES.reduce((s,b)=>s+currentRisks(b),0);
+  const hiRisks=BRANCHES.reduce((s,b)=>s+highRisks(b).length,0);
+  // ближайшая контрольная точка — первая не выполненная в работе/просроченная
+  const nextMilestones=[];
+  BRANCHES.forEach(b=>{const m=b.milestones.find(x=>x.status==="work"||x.status==="late");if(m)nextMilestones.push({b:b.id,q:m.q,label:m.label,status:m.status});});
+  return {n,annual:Math.round(annual),active,overdue,risks,hiRisks,nextMilestones};
+}
+function kpiSum(key){return BRANCHES.reduce((s,b)=>s+b.kpi[key],0)}
+const KPI_ALLTITLES={events:"Мероприятия",partners:"Партнёры",halls:"Новые залы",users:"Пользователи",attendance:"Посещаемость",digital:"Цифровая активность",projects:"Совместные проекты",annual:"Выполнение плана"};
+
+/* ============ роутер ============ */
+let route={page:"overview",branch:null,tab:"overview"};
+function parseHash(){
+  const h=location.hash.replace(/^#\/?/,"");
+  const parts=h.split("/").filter(Boolean);
+  if(parts[0]==="branch"&&parts[1]){const b=BRANCHES.find(x=>x.id===parts[1]);route={page:"branch",branch:b?b.id:"overview",tab:parts[2]||"overview"};}
+  else if(parts[0]==="branches")route={page:"branches",branch:null,tab:"overview"};
+  else if(parts[0]==="reporting")route={page:"reporting",reportBranch:parts[1]||null};
+  else if(parts[0]==="control")route={page:"control",branch:null,tab:"overview"};
+  else if(parts[0]==="compare")route={page:"compare",branch:null,tab:"overview"};
+  else route={page:"overview",branch:null,tab:"overview"};
+}
+function go(routeStr){location.hash="#/"+routeStr}
+
+/* ============ иконки ============ */
+const IC={
+ grid:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>',
+ bld:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 21V5l8-3 8 3v16"/><path d="M9 10h.01M13 10h.01M9 14h.01M13 14h.01"/></svg>',
+ check:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>',
+ cmp:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 3v18M16 3v18M3 8h4M17 8h4M3 16h4M17 16h4"/></svg>',
+ tel:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3-8.6A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.9.6 2.8a2 2 0 0 1-.5 2L8 9.6a16 16 0 0 0 6 6l1.1-1.1a2 2 0 0 1 2-.5c.9.3 1.9.5 2.8.6a2 2 0 0 1 1.7 2z"/></svg>',
+ mail:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',
+ user:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>',
+ cal:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 9h18M8 3v4M16 3v4"/></svg>',
+ flag:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 21V4M5 5h11l-2 3 2 3H5"/></svg>',
+ warn:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3L2 20h20L12 3z"/><path d="M12 10v5M12 18h.01"/></svg>',
+ search:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>',
+ doc:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2h9l5 5v15H6z"/><path d="M15 2v5h5M9 12h8M9 16h8M9 8h2"/></svg>'
+};
+
+function badgeFor(status){
+  const m=STATUS_META[status]||{cls:"neutral"};return `<span class="pill ${m.cls}">${status}</span>`;
+}
+function statusBadge(b){return `<span class="badge ${b.statusCls}">${b.status}</span>`;}
+function ring(pct,size,danger){
+  const off=100-pct;const col=danger?"var(--danger)":pct<40?"var(--warn)":"var(--brand)";
+  return `<div class="progress-circle"><svg width="${size}" height="${size}" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="none" stroke="var(--line2)" stroke-width="4"/><circle cx="22" cy="22" r="18" fill="none" stroke="${col}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${pct*1.13} 100"/></svg><div class="pc">${pct}%</div></div>`;
+}
+function bar(pct,danger){const col=danger?"var(--danger)":pct<40?"var(--warn)":"var(--brand)";return `<div class="bar"><span style="width:${pct}%;background:${col}"></span></div>`;}
+function milestoneClass(s){return s==="done"?"done":s==="work"?"work":s==="late"?"late":"future";}
+function msLabel(s){return s==="done"?"Выполнено":s==="work"?"В работе":s==="late"?"Просрочено":"Впереди";}
+function qLabel(q){const m={Q1:"1 квартал",Q2:"2 квартал",Q3:"3 квартал",Q4:"4 квартал"};return m[q]||q;}
+
+/* ============ навигация ============ */
+function renderSidebar(){
+  const nav=document.getElementById("nav");
+  nav.innerHTML=[
+    ["overview","Обзор сети",IC.grid,route.page==="overview"],
+    ["branches","Филиалы",IC.bld,route.page==="branches"],
+    ["reporting","Отчётность",IC.doc,route.page==="reporting"],
+    ["control","Контроль",IC.check,route.page==="control"],
+    ["compare","Сравнение",IC.cmp,route.page==="compare"]
+  ].map(([k,t,ic,act])=>`<a href="#/${k}" class="${act?"active":""}">${ic}<span>${t}</span></a>`).join("");
+  document.getElementById("sideList").innerHTML=BRANCHES.map(b=>{
+    const act=route.page==="branch"&&route.branch===b.id;
+    const cc=cls=b.statusCls;
+    return `<a href="#/branch/${b.id}" class="${act?"active":""}"><span style="display:flex;align-items:center;gap:8px"><span class="dot" style="background:${dotColor(b.statusCls)}"></span>${shortName(b.name)}</span><span class="tag">${b.kpi.annual}%</span></a>`;
+  }).join("");
+}
+function dotColor(c){return c==="ok"?"var(--ok)":c==="danger"?"var(--danger)":c==="info"?"var(--info)":"var(--warn)";}
+function shortName(n){return (n.replace(/ филиал$/,""));}
+
+/* ============ страницы ============ */
+function renderApp(){
+  const app=document.getElementById("app");
+  const crumb=document.getElementById("crumb");
+  if(route.page==="overview"){crumb.innerHTML="Обзор сети";app.innerHTML=pageOverview();}
+  else if(route.page==="branches"){crumb.innerHTML="Филиалы";app.innerHTML=pageBranches();}
+  else if(route.page==="reporting"){crumb.innerHTML="Отчётность";app.innerHTML=pageReporting();}
+  else if(route.page==="control"){crumb.innerHTML="Контроль сети";app.innerHTML=pageControl();}
+  else if(route.page==="compare"){crumb.innerHTML="Сравнение";app.innerHTML=pageCompare();}
+  else if(route.page==="branch"){const b=BRANCHES.find(x=>x.id===route.branch);crumb.innerHTML=`Филиалы / <b>${shortName(b.name)}</b>`;app.innerHTML=pageBranch(b);}
+  renderSidebar();
+}
+function sidebarNav(){renderSidebar();}
+
+function pageOverview(){
+  const s=netStats();
+  const nearmil=s.nextMilestones.slice(0,4).map(m=>{const b=BRANCHES.find(x=>x.id===m.b);return `<div class="deadline" style="margin-bottom:8px"><span class="dot" style="background:${m.status==="late"?"var(--danger)":"var(--info)"}"></span><span style="flex:1">${shortName(b.name)} — ${qLabel(m.q)} · ${m.label}</span><span class="pill ${m.status==="late"?"late":"inprog"}">${msLabel(m.status)}</span></div>`}).join("");
+  return `
+  <div class="page-head">
+    <div class="eyebrow">Единый сервис управления</div>
+    <h1>Филиальная сеть Организации</h1>
+    <p>Сводное состояние филиальной сети: показатели, задачи, риски и контрольные точки.</p>
+  </div>
+  <div class="notice">Концептуальный прототип. Все данные, названия филиалов, сотрудники и показатели — демонстрационные и вымышленные.</div>
+  <div class="grid g4" style="margin-bottom:14px">
+    ${stat("Филиалов",s.n,"в сети","")}
+    ${stat("Выполнение планов",s.annual+"%","в среднем по сети",s.annual<50?"down":"up")}
+    ${stat("Активные задачи",s.active,"всего по сети","")}
+    ${stat("Просроченные задачи",s.overdue,"требуют внимания",s.overdue>10?"down":s.overdue>0?"up":"")}
+  </div>
+  <div class="grid g4" style="margin-bottom:22px">
+    ${stat("Текущие риски",s.risks,"в т.ч. высоких "+s.hiRisks,s.hiRisks>0?"down":"")}
+    ${stat("Партнёры",kpiSum("partners"),"всего филиалов","")}
+    ${stat("Пользователи",fmtN(kpiSum("users")),"всего","")}
+    ${stat("Мероприятия",kpiSum("events"),"проведено","")}
+  </div>
+  <div class="grid" style="grid-template-columns:1fr 1fr;align-items:start">
+    <div>
+      <div class="card" style="margin-bottom:16px">
+        <h3>${IC.bld} Ближайшие контрольные точки</h3>
+        ${nearmil||"<div class='empty'>Все точки достигнуты или ещё впереди</div>"}
+      </div>
+      <div class="card">
+        <h3>${IC.flag} Сводка по сети</h3>
+        <div class="branch-meta" style="grid-template-columns:1fr 1fr;gap:10px">
+          ${[["Филиалов",s.n],["Активных задач",s.active],["Просрочено",s.overdue],["Рисков",s.risks],["Мероприятий",kpiSum("events")],["Партнёров",kpiSum("partners")],["Пользователей",fmtN(kpiSum("users"))],["Новых залов",kpiSum("halls")]].map(([k,v])=>`<div class="m"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("")}
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>${IC.check} Распределение статусов филиалов</h3>
+      ${BRANCHES.map(b=>{const st=b.status;const cls=st==="Работает стабильно"?"ok":st==="Есть риски"?"danger":st==="Запуск"?"info":"warn";return `<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:3px"><span>${shortName(b.name)}</span><span class="badge ${cls}">${st}</span></div>${bar(b.kpi.annual)}<div style="font-size:11px;color:var(--faint);margin-top:3px">Выполнение плана — ${b.kpi.annual}%</div></div>`}).join("")}
+    </div>
+  </div>
+  <div class="subhead">Карточки филиалов</div>
+  <div class="grid g8">${BRANCHES.map(branchCard).join("")}</div>`;
+}
+function stat(lbl,val,sub,cls){return `<div class="stat"><div class="lbl">${lbl}</div><div class="val">${val}</div><div class="delta ${cls}">${sub}</div></div>`;}
+function fmtN(n){return (n>999?n.toLocaleString("ru-RU"):n);}
+
+function branchCard(b){
+  const near=b.milestones.find(m=>m.status==="work"||m.status==="late");
+  return `<div class="card branch-card" data-route="branch/${b.id}" onclick="go('branch/${b.id}')">
+    <div class="branch-top">
+      <div><div class="branch-name">${shortName(b.name)}</div><div class="branch-city">${b.city} · ${b.district.split(" ")[0]}</div></div>
+      ${statusBadge(b)}
+    </div>
+    <div style="display:flex;align-items:center;gap:14px">
+      ${ring(b.kpi.annual,46,b.kpi.annual<40)}
+      <div style="flex:1;min-width:0">
+        <div class="branch-dir">${IC.user}${b.director}</div>
+        <div style="font-size:11px;color:var(--faint);margin-top:3px">Выполнение годового плана</div>
+      </div>
+    </div>
+    <div class="branch-meta">
+      <div class="m"><div class="k">Активные задачи</div><div class="v">${activeTasks(b)}</div></div>
+      <div class="m"><div class="k">Просрочено</div><div class="v ${overdueTasks(b)>0?"warn":""}">${overdueTasks(b)}</div></div>
+    </div>
+    ${near?`<div class="deadline"><span class="dot" style="background:${near.status==="late"?"var(--danger)":"var(--info)"}"></span><span style="flex:1;font-size:12px">${qLabel(near.q)} · ${near.label}</span><span class="pill ${near.status==="late"?"late":"inprog"}">${msLabel(near.status)}</span></div>`:"<div class='small'>Все точки достигнуты</div>"}
+  </div>`;
+}
+
+function pageBranches(){
+  return `<div class="page-head">
+    <div class="eyebrow">Сеть — расширенный просмотр</div>
+    <h1>Филиалы</h1>
+    <p>Последовательный обзор всех 8 филиалов. Используйте кнопки ниже, чтобы быстро перейти к нужному филиалу.</p>
+  </div>
+  ${branchJumpBtns()}
+  <div class="subhead">Филиалы сети — подробная карточка</div>
+  ${BRANCHES.map(branchRow).join("")}`;
+}
+function branchJumpBtns(){
+  return `<div class="quick-jump">${BRANCHES.map(b=>`
+    <button class="qj-btn" onclick="scrollToBranch('${b.id}')">
+      <div class="qn">${shortName(b.name)}</div>
+      <div class="qs">г. ${b.city}</div>
+      <div class="st-row"><span class="badge ${b.statusCls}">${b.status}</span><span class="tag">${b.kpi.annual}%</span></div>
+    </button>`).join("")}</div>`;
+}
+function scrollToBranch(id){
+  const el=document.getElementById("br-"+id);
+  if(el) el.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function mainRisk(b){
+  const open=b.risks.filter(r=>r.status!=="Закрыт");
+  if(!open.length)return null;
+  return open.find(r=>r.level==="Высокий")||open[0];
+}
+function brKpi(k,v,warn){return `<div class="br-kpi"><div class="k">${k}</div><div class="v ${warn?"warn":""}">${v}</div></div>`;}
+function branchRow(b){
+  const near=b.milestones.find(m=>m.status==="work"||m.status==="late");
+  const mr=mainRisk(b);
+  const ho=b.risks.filter(r=>r.needsHO&&r.status!=="Закрыт").length;
+  const risks=currentRisks(b);
+  const ovr=overdueTasks(b);
+  return `
+  <div class="card branch-row" id="br-${b.id}" data-route="branch/${b.id}" onclick="go('branch/${b.id}')">
+    <div class="br-top">
+      <div class="br-id">
+        <div class="br-name">${b.name}</div>
+        <div class="br-city">г. ${b.city} · ${b.district}</div>
+        <div class="br-dir">${IC.user}${b.director}</div>
+      </div>
+      <div class="br-right">
+        <div class="br-plan">
+          <div class="pl-lbl">Выполнение годового плана</div>
+          ${bar(b.kpi.annual,b.kpi.annual<40)}
+          <div class="pl-val">${b.kpi.annual}%</div>
+        </div>
+        ${statusBadge(b)}
+      </div>
+    </div>
+    <div class="br-kpis">
+      ${brKpi("Активные задачи",activeTasks(b))}
+      ${brKpi("Просрочено",ovr,ovr>0)}
+      ${brKpi("Риски",risks,risks>0)}
+      ${brKpi("Мероприятия",b.kpi.events)}
+      ${brKpi("Партнёры",b.kpi.partners)}
+      ${brKpi("Пользователи",fmtN(b.kpi.users))}
+      ${brKpi("Новые залы",b.kpi.halls)}
+    </div>
+    <div class="br-bottom">
+      <div class="br-note"><div class="n-t">Ближайшая контрольная точка</div><div class="n-v">${near?`<span class="pill ${near.status==="late"?"late":"inprog"}">${msLabel(near.status)}</span> ${qLabel(near.q)} · ${near.label}`:"Все точки достигнуты"}</div></div>
+      <div class="br-note"><div class="n-t">Наиболее существенный риск</div><div class="n-v">${mr?`${mr.title}`:"Существенных открытых рисков нет"}</div></div>
+      <div class="br-note"><div class="n-t">Требует решения ГУ</div><div class="n-v">${ho>0?`<span class="pill late">${ho}</span> шт.`:"Нет"}</div></div>
+      <div class="br-cta">Открыть филиал →</div>
+    </div>
+  </div>`;
+}
+
+/* ---------- детальная страница филиала ---------- */
+function pageBranch(b){
+  const tabs=[["overview","Обзор"],["plan","План"],["team","Команда"],["risks","Риски"]];
+  const tab=route.tab||"overview";
+  let body="";
+  if(tab==="overview")body=branchOverview(b);
+  else if(tab==="plan")body=branchPlan(b);
+  else if(tab==="team")body=branchTeam(b);
+  else body=branchRisks(b);
+  return `<div class="branch-hero">
+    <div class="avatar-lg">${b.name[0]}</div>
+    <div class="info">
+      <div class="backlink" onclick="go('branches')">← Все филиалы</div>
+      <h1>${b.name}</h1>
+      <div class="sub">${b.district} · г. ${b.city} · ${b.status} · руководитель ${b.director}</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:14px">${ring(b.kpi.annual,60,b.kpi.annual<40)}${statusBadge(b)}</div>
+  </div>
+  <div class="tabs">${tabs.map(([k,t])=>`<div class="tab ${tab===k?"active":""}" onclick="go('branch/${b.id}/${k}')">${t}</div>`).join("")}</div>
+  ${body}`;
+}
+
+function branchOverview(b){
+  return `
+  <div class="grid" style="grid-template-columns:1fr 1fr;align-items:start">
+    <div class="card">
+      <h3>${IC.bld} Паспорт филиала</h3>
+      <div class="kv">
+        ${kv("Название",b.name)}${kv("Федеральный округ",b.district)}
+        ${kv("Город",b.city)}${kv("Руководитель",b.director)}
+        ${kv("Дата запуска",b.launch)}${kv("Текущий статус",b.status)}
+      </div>
+      <div style="margin-top:12px">
+        <div class="subhead" style="margin-top:4px">Контакты</div>
+        <div style="font-size:13px;color:var(--ink);display:flex;flex-direction:column;gap:6px">
+          <span style="display:flex;align-items:center;gap:8px">${IC.tel}${b.phone}</span>
+          <span style="display:flex;align-items:center;gap:8px">${IC.mail}${b.email}</span>
+        </div>
+      </div>
+      <div class="subhead">Роль филиала</div>
+      <p style="margin:0;color:var(--muted);font-size:13.5px">${b.desc}</p>
+    </div>
+    <div class="card">
+      <h3>${IC.grid} Ключевые показатели</h3>
+      <div class="kpi-grid" style="grid-template-columns:1fr 1fr">
+        ${kpiTile("Мероприятия",b.kpi.events)}${kpiTile("Партнёры",b.kpi.partners)}
+        ${kpiTile("Новые залы",b.kpi.halls)}${kpiTile("Пользователи",fmtN(b.kpi.users))}
+        ${kpiTile("Посещаемость",fmtN(b.kpi.attendance))}${kpiTile("Цифровая активность",b.kpi.digital+"%")}
+        ${kpiTile("Совместные проекты",b.kpi.projects)}${kpiTile("Выполнение плана",b.kpi.annual+"%")}
+      </div>
+      <div class="subhead">Выполнение годового плана</div>
+      ${bar(b.kpi.annual,b.kpi.annual<40)}<div class="small" style="margin-top:5px">${b.kpi.annual}% от плана на ${new Date().getFullYear()} год</div>
+    </div>
+  </div>
+  <div class="grid" style="grid-template-columns:1fr 1fr;align-items:start;margin-top:16px">
+    <div class="card">
+      <h3>${IC.flag} Контрольные точки</h3>
+      <div class="milestones">${b.milestones.map(m=>`<div class="milestone ${milestoneClass(m.status)}"><div class="rail"><div class="dot"></div><div class="line"></div></div><div class="info"><div class="q">${qLabel(m.q)} · ${m.label}</div><div class="st" style="color:${m.status==="done"?"var(--ok)":m.status==="work"?"var(--info)":m.status==="late"?"var(--danger)":"var(--muted)"}">${msLabel(m.status)}</div></div></div>`).join("")}</div>
+    </div>
+    <div class="card">
+      <h3>${IC.search} Взаимодействие с Петербургом</h3>
+      ${spbBlock("Вопросы на согласовании",b.spb.approvals)}
+      ${spbBlock("Запросы филиала",b.spb.requests)}
+      ${spbBlock("Решения головного офиса",b.spb.decisions)}
+      ${spbBlock("Ближайшие совместные встречи",b.spb.meetings)}
+      ${spbBlock("Требуют участия центрального аппарата",b.spb.needsHO,"danger")}
+    </div>
+  </div>`;
+}
+function kv(a,bv){return `<div class="k"><div class="a">${a}</div><div class="b">${bv}</div></div>`;}
+function kpiTile(k,v){return `<div class="kpi"><div class="k">${k}</div><div class="v">${v}</div></div>`;}
+function spbBlock(t,items,tone){
+  if(!items||!items.length)return "";
+  return `<div class="spb-block"><div class="sh">${tone==="danger"?"⚠ ":""}${t}</div><ul>${items.map(i=>`<li><span>${i}</span></li>`).join("")}</ul></div>`;
+}
+
+function branchPlan(b){
+  const dirs=[...new Set(b.tasks.map(t=>t.dir))];
+  return `
+  <div class="card">
+    <h3>${IC.flag} Цели филиала</h3>
+    <div class="tbl-wrap" style="border:none">
+      <table><thead><tr><th>Цель</th><th>Описание</th><th>План</th><th>Факт</th><th>Выполнение</th><th>Срок</th><th>Статус</th><th>Ответственный</th><th></th></tr></thead>
+      <tbody>${b.goals.map(g=>{const pct=Math.min(100,Math.round(g.actual/g.target*100));return `<tr>
+        <td style="font-weight:600">${g.name}</td><td style="color:var(--muted)">${g.desc}</td>
+        <td>${g.target} ${g.unit}</td><td>${g.actual} ${g.unit}</td>
+        <td class="cell-prog"><div class="bar"><span style="width:${pct}%;background:${pct<40?"var(--warn)":"var(--brand)"}"></span></div><div class="t">${pct}%</div></td>
+        <td>${g.deadline}</td><td>${badgeFor(g.status)}</td><td>${g.owner}</td>
+        <td><button class="fbtn" onclick="openGoal('${b.id}','${g.name}')">Подробнее</button></td>
+      </tr>`}).join("")}</tbody></table>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+      <h3 style="margin:0">${IC.check} План работы</h3>
+      <div class="small">Задач: ${b.tasks.length} · Фильтрация ниже</div>
+    </div>
+    <div class="filters" style="margin-top:12px" id="taskFilters">
+      <button class="fbtn active" data-st="*">Все статусы</button>
+      ${Object.keys(STATUS_META).map(s=>`<button class="fbtn" data-st="${s}">${s}</button>`).join("")}
+    </div>
+    <div class="filters" id="taskDirFilters" style="margin-bottom:14px">
+      <button class="fbtn active" data-dir="*">Все направления</button>
+      ${dirs.map(d=>`<button class="fbtn" data-dir="${d}">${d}</button>`).join("")}
+    </div>
+    <div class="tbl-wrap" id="taskTable">${taskTableHTML(b,"*","*")}</div>
+  </div>`;
+}
+function taskTableHTML(b,stFilter,dirFilter){
+  const rows=b.tasks.filter(t=>(stFilter==="*"||t.status===stFilter)&&(dirFilter==="*"||t.dir===dirFilter));
+  if(!rows.length)return `<div class="empty">По заданным фильтрам задач нет</div>`;
+  return `<table><thead><tr><th>Задача</th><th>Направление</th><th>Срок</th><th>Ответственный</th><th>Статус</th><th>Выполнение</th><th>Комментарий</th><th></th></tr></thead>
+  <tbody>${rows.map(t=>`<tr>
+    <td style="font-weight:600">${t.title}</td><td><span class="pill neutral">${t.dir}</span></td>
+    <td>${t.deadline}</td><td>${t.owner}</td><td>${badgeFor(t.status)}</td>
+    <td class="cell-prog"><div class="bar"><span style="width:${t.progress}%;background:${t.status==="Просрочено"||t.status==="Есть риск"?"var(--danger)":t.status==="Выполнено"?"var(--ok)":"var(--brand)"}"></span></div><div class="t">${t.progress}%</div></td>
+    <td style="color:var(--muted);max-width:220px">${t.comment}</td>
+    <td><button class="fbtn" onclick="openTask('${b.id}','${t.id}')">Детали</button></td>
+  </tr>`).join("")}</tbody></table>`;
+}
+function bindTaskFilters(b){
+  ["taskFilters","taskDirFilters"].forEach((fid,k)=>{
+    const el=document.getElementById(fid);if(!el)return;
+    el.addEventListener("click",e=>{
+      if(e.target.tagName!=="BUTTON")return;
+      el.querySelectorAll(".fbtn").forEach(x=>x.classList.remove("active"));
+      e.target.classList.add("active");
+      const st=(document.querySelector("#taskFilters .fbtn.active")||{dataset:{st:"*"}}).dataset.st;
+      const dir=(document.querySelector("#taskDirFilters .fbtn.active")||{dataset:{dir:"*"}}).dataset.dir;
+      document.getElementById("taskTable").innerHTML=taskTableHTML(b,st,dir);
+    });
+  });
+}
+
+function branchTeam(b){
+  const totDept=b.depts.reduce((s,d)=>s+d.size,0);
+  return `<div class="card">
+    <h3>${IC.user} Структура и команда</h3>
+    <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted);margin-bottom:14px">
+      <span>Руководитель: <b style="color:var(--ink)">${b.director}</b></span>
+      <span>Численность: <b style="color:var(--ink)">${b.headcount}</b> · Вакансии: <b style="color:var(--danger)">${b.vacant}</b></span>
+    </div>
+    <div class="grid g2" style="grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px">
+      <div class="stat"><div class="lbl">Штатная численность</div><div class="val">${b.headcount}<small> чел.</small></div></div>
+      <div class="stat"><div class="lbl">Вакантные позиции</div><div class="val">${b.vacant}<small> шт.</small></div></div>
+    </div>
+    <div class="subhead">Подразделения</div>
+    ${b.depts.map(d=>`
+      <div class="dept">
+        <div class="dh"><span>${d.name}</span><small>нач. ${d.head} · ${d.size} чел.</small></div>
+        ${b.staff.length?b.staff.filter((s,i)=>i%Math.max(1,b.depts.length)===b.depts.indexOf(d)).map(s=>staffRow(s)).join(""):""}
+      </div>`).join("")}
+  </div>`;
+}
+function staffRow(s){
+  const ini=s.name.split(" ").map(x=>x[0]).join("");
+  return `<div class="staff-row"><div class="avatar">${ini}</div><div><div class="nm">${s.name}</div><div class="ps">${s.pos}</div></div><div class="ct">${s.phone}<br><span style="color:var(--brand)">${s.email}</span></div></div>`;
+}
+
+function branchRisks(b){
+  return `<div class="card">
+    <h3>${IC.warn} Риски и проблемы</h3>
+    ${b.risks.map(r=>{const lvl=r.level==="Высокий"?"hi":r.level==="Средний"?"mid":"";return `
+      <div class="risk ${lvl} ${r.needsHO?"ho":""}">
+        <div class="rhead"><span class="rtitle">${r.title}</span><span class="badge ${r.level==="Высокий"?"danger":r.level==="Средний"?"warn":"neutral"}">${r.level}</span></div>
+        <div class="rmeta"><span>Ответственный: <b>${r.owner}</b></span><span>Срок решения: <b>${r.deadline}</b></span><span>Статус: <b>${r.status}</b></span></div>
+        ${r.note?`<div style="font-size:12.5px;color:var(--muted);margin-top:8px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px">${r.note}</div>`:""}
+      </div>`}).join("")}
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h3>⚠ Требуется решение головного офиса</h3>
+    ${b.risks.filter(r=>r.needsHO).length?b.risks.filter(r=>r.needsHO).map(r=>`<div class="risk ho"><div class="rtitle" style="font-weight:600;font-size:13.5px">${r.title}</div><div class="rmeta"><span>Уровень: <b>${r.level}</b></span><span>Ответственный: <b>${r.owner}</b></span><span>Срок: <b>${r.deadline}</b></span></div>${r.note?`<div style="font-size:12.5px;color:var(--muted);margin-top:8px">${r.note}</div>`:""}</div>`).join(""):"<div class='empty'>Нет вопросов, требующих решения головного офиса</div>"}
+  </div>`;
+}
+
+/* ---------- Контроль сети ---------- */
+function ctrRow(branch,desc,badgeHtml,date){
+  return `<div class="ctr-row">
+    <div class="ctr-branch">${shortName(branch.name)}<div class="b-city">г. ${branch.city}</div></div>
+    <div class="ctr-desc">${desc}</div>
+    <div class="ctr-tag">${badgeHtml}</div>
+    <div class="ctr-date">${date}</div>
+  </div>`;
+}
+function pageControl(){
+  const overdueTasksAll=[];
+  BRANCHES.forEach(b=>b.tasks.filter(t=>t.status==="Просрочено"||t.status==="Есть риск").forEach(t=>overdueTasksAll.push({b,t})));
+  const hiRisksAll=[];
+  BRANCHES.forEach(b=>highRisks(b).forEach(r=>hiRisksAll.push({b,r})));
+  const mil=[];BRANCHES.forEach(b=>b.milestones.filter(m=>m.status==="work"||m.status==="late").forEach(m=>mil.push({b,m})));
+  const ho=[];BRANCHES.forEach(b=>b.risks.filter(r=>r.needsHO&&r.status!=="Закрыт").forEach(r=>ho.push({b,r})));
+  const overdueRows=overdueTasksAll.map(({b,t})=>ctrRow(b,t.title,badgeFor(t.status),t.deadline)).join("");
+  const riskRows=hiRisksAll.map(({b,r})=>ctrRow(b,r.title,`<span class="badge danger">${r.level}</span>`,r.deadline)).join("");
+  const milRows=mil.map(({b,m})=>ctrRow(b,m.label,`<span class="pill ${m.status==="late"?"late":"inprog"}">${msLabel(m.status)}</span>`,qLabel(m.q))).join("");
+  const hoRows=ho.map(({b,r})=>ctrRow(b,r.title,`<span class="pill late">${r.status}</span>`,r.deadline)).join("");
+  const orep=overdueReports();
+  const orepRows=orep.map(({b,it,due,days})=>ctrRow(b,dirLabel(it.dir)+" · "+it.period,`<span class="pill late">Просрочено</span><span class="pill neutral">${days} дн.</span>`,fmt(due))).join("");
+  return `<div class="page-head"><div class="eyebrow">Автоматический свод</div><h1>Контроль сети</h1><p>Просроченные задачи, высокие риски, ближайшие контрольные точки и вопросы, требующие решения Петербурга — по всем филиалам.</p></div>
+  <div class="grid g4" style="margin-bottom:20px">
+    ${stat("Просроченные задачи",overdueTasksAll.length,"по всей сети",overdueTasksAll.length>0?"down":"")}
+    ${stat("Высокие риски",hiRisksAll.length,"открыто","down")}
+    ${stat("Ближайшие контрольные точки",mil.length,"в работе","")}
+    ${stat("Требуют решения ГУ",ho.length,"вопросов","down")}
+  </div>
+  ${controlBlock("Не предоставлена отчётная информация",orepRows,orep.length,{emphasis:true,tone:"danger"})}
+  ${controlBlock("Требуют решения головного офиса",hoRows,ho.length,{emphasis:true,tone:"danger"})}
+  ${controlBlock("Просроченные задачи и задачи с риском",overdueRows,overdueTasksAll.length,{tone:"danger"})}
+  ${controlBlock("Высокие риски",riskRows,hiRisksAll.length,{})}
+  ${controlBlock("Ближайшие контрольные точки",milRows,mil.length,{})}`;
+}
+function controlBlock(t,rowsHtml,count,opts){
+  opts=opts||{};
+  const cls=opts.emphasis?" ctr-block emphasis":" ctr-block";
+  return `<div class="card${cls}">
+    <div class="ctr-head"><span class="t">${t}</span><span class="pill ${opts.tone==="danger"?"late":"neutral"}">${count}</span></div>
+    ${count?`<div class="ctr-list">${rowsHtml}</div>`:"<div class='empty'>Нет записей</div>"}
+  </div>`;
+}
+
+/* ---------- Отчётность ---------- */
+function pageReporting(){
+  if(route.reportBranch){const b=BRANCHES.find(x=>x.id===route.reportBranch);if(b)return reportBranchDetail(b);}
+  return reportMatrix();
+}
+function reportMatrix(){
+  const cnt={};repApplicable().forEach(it=>{const s=reportStatus(it);cnt[s]=(cnt[s]||0)+1;});
+  const dirs=REPORT_DIRS;
+  const head=dirs.map(d=>`<th class="rowh">${d.short}</th>`).join("");
+  const body=BRANCHES.map(b=>{
+    const cellsHtml=dirs.map(d=>{
+      const it=REPORTING.find(x=>x.key===b.id+"|"+d.key);
+      return it?rcell(it):`<td class="rpt-cell"><span class="pill neutral">—</span></td>`;
+    }).join("");
+    return `<tr>
+      <td class="sticky"><a class="rep-branch" href="#/reporting/${b.id}">${shortName(b.name)}</a><div class="b-city">г. ${b.city}</div></td>
+      ${cellsHtml}
+    </tr>`;
+  }).join("");
+  return `<div class="page-head"><div class="eyebrow">Кто, что и когда обязан предоставить</div><h1>Отчётность</h1>
+   <p>Единый мониторинг отчётной дисциплины филиальной сети по направлениям отчётности.</p></div>
+   <div class="rpt-note">Демонстрационная дата: ${fmt(addDays(DEMO_TODAY,0))}. Статусы и просрочки рассчитываются автоматически относительно этой даты.</div>
+   <div class="rpt-stats">
+     ${stat("Ожидается отчётов",cnt["Ожидается"]||0,"к сроку","")}
+     ${stat("Предоставлено",cnt["Предоставлено"]||0,"в срок","up")}
+     ${stat("Не предоставлено в срок",cnt["Просрочено"]||0,"требует внимания",(cnt["Просрочено"]||0)>0?"down":"")}
+     ${stat("Ожидают проверки",cnt["На проверке"]||0,"у проверяющего","")}
+     ${stat("Требуют дополнения",cnt["Требует дополнения"]||0,"нужны правки","")}
+   </div>
+   <div class="rpt-legend">
+     <span><span class="pill done">Предоставлено</span> принято</span>
+     <span><span class="pill inprog">Ожидается</span> до срока</span>
+     <span><span class="pill info">На проверке</span> у проверяющего</span>
+     <span><span class="pill risk">Требует дополнения</span> нужны правки</span>
+     <span><span class="pill late">Просрочено</span> не предоставлено</span>
+     <span><span class="pill neutral">—</span> не предусмотрено</span>
+   </div>
+   <div class="subhead">Матрица отчётности всей сети · нажмите на ячейку для деталей</div>
+   <div class="rpt-wrap"><table class="tbl-rpt">
+     <thead><tr><th class="sticky">Филиал</th>${head}</tr></thead>
+     <tbody>${body}</tbody>
+   </table></div>
+   <div class="subhead">Промежуточная отчётность по проектам · отчёт требуется не для каждого этапа</div>
+   <div class="grid g2" style="grid-template-columns:1fr 1fr;align-items:start">${REPORT_PROJECTS.map(projectCard).join("")}</div>`;
+}
+function rcell(it){
+  const st=reportStatus(it);const m=RSTATUS_META[st]||{cls:"neutral"};
+  let date="—";
+  if(st!=="Не предусмотрено"){
+    const due=fmt(addDays(DEMO_TODAY,it.dueOff));
+    if(st==="Просрочено")date="срок "+due;
+    else if(st==="Ожидается")date="до "+due;
+    else date=it.provOff!=null?fmt(addDays(DEMO_TODAY,it.provOff)):due;
+  }
+  return `<td class="rpt-cell ${st==="Просрочено"?"ov":""}" onclick="openReportItem('${it.key}')" title="Открыть карточку отчётности">
+    <div class="rc-st"><span class="pill ${m.cls}">${st}</span></div>
+    <div class="rc-dt">${date}</div>
+  </td>`;
+}
+function reportBranchDetail(b){
+  const items=REPORTING.filter(it=>it.bid===b.id);
+  const rows=items.map(it=>{
+    const st=reportStatus(it);const m=RSTATUS_META[st]||{cls:"neutral"};
+    const due=fmt(addDays(DEMO_TODAY,it.dueOff));
+    const prov=it.provOff!=null?fmt(addDays(DEMO_TODAY,it.provOff)):"—";
+    const upd=it.updOff!=null?fmt(addDays(DEMO_TODAY,it.updOff)):"—";
+    return `<tr onclick="openReportItem('${it.key}')">
+      <td style="font-weight:600">${dirLabel(it.dir)}</td><td>${it.period}</td><td>${fmtPeriodType(it.periodType)}</td>
+      <td>${due}</td><td>${prov}</td><td><span class="pill ${m.cls}">${st}</span></td><td>${it.who||"—"}</td><td>${upd}</td>
+    </tr>`;
+  }).join("");
+  return `<div class="page-head"><div class="backlink" onclick="go('reporting')">← Вся отчётность сети</div>
+   <div class="eyebrow">Отчётность филиала</div><h1>${b.name}</h1>
+   <p>${b.district} · г. ${b.city} · отчётный период: сентябрь 2026. Нажмите на строку для деталей.</p></div>
+   <div class="rpt-wrap"><table class="tbl-rpt-detail">
+     <thead><tr><th>Направление</th><th>Отчётный период</th><th>Периодичность</th><th>Срок предоставления</th><th>Фактически предоставлено</th><th>Статус</th><th>Ответственный</th><th>Последнее обновление</th></tr></thead>
+     <tbody>${rows}</tbody>
+   </table></div>`;
+}
+function openReportItem(key){
+  const it=REPORTING.find(x=>x.key===key);const b=BRANCHES.find(x=>x.id===it.bid);
+  const st=reportStatus(it);const m=RSTATUS_META[st]||{cls:"neutral"};
+  const due=addDays(DEMO_TODAY,it.dueOff);const prov=it.provOff!=null?addDays(DEMO_TODAY,it.provOff):null;const upd=it.updOff!=null?addDays(DEMO_TODAY,it.updOff):null;
+  const overdueNote=st==="Просрочено"?`<div class="overdue-note">Отчётная информация не предоставлена в установленный срок.</div>`:"";
+  openModal(`<div class="mhead"><h4>${dirLabel(it.dir)}</h4><button class="close" onclick="closeModal()">✕</button></div>
+   <div class="kv">${kv("Филиал",shortName(b.name))}${kv("Направление",dirLabel(it.dir))}${kv("Отчётный период",it.period)}${kv("Периодичность",fmtPeriodType(it.periodType))}${kv("Срок предоставления",fmt(due))}${kv("Ответственный",it.who||"—")}${kv("Фактически предоставлено",prov?fmt(prov):"—")}${kv("Последнее обновление",upd?fmt(upd):"—")}</div>
+   <div class="subhead">Статус</div><div><span class="pill ${m.cls}">${st}</span></div>${overdueNote}
+   <div class="subhead">Комментарий</div><div class="note-box">${it.comment}</div>
+   <div style="margin-top:16px;display:flex;justify-content:flex-end"><button class="fbtn" onclick="openReportForm('${it.key}')">Предоставить сведения</button></div>`);
+}
+function openReportForm(key){
+  const it=REPORTING.find(x=>x.key===key);const b=BRANCHES.find(x=>x.id===it.bid);
+  openModal(`<div class="mhead"><h4>Предоставить сведения — ${dirLabel(it.dir)}</h4><button class="close" onclick="closeModal()">✕</button></div>
+   <p class="small">${shortName(b.name)} · ${it.period} · демонстрационная форма, работает только в текущей сессии браузера.</p>
+   <form onsubmit="return submitReportForm(event,'${it.key}')">
+    <label class="flbl">Фактическое значение / результат</label><input class="fin" id="rf-val" placeholder="Например: 12 мероприятий">
+    <label class="flbl">Комментарий</label><textarea class="fin" id="rf-note" rows="2" placeholder="Краткое пояснение"></textarea>
+    <label class="flbl">Дата предоставления</label><input class="fin" id="rf-date" type="date" value="${DEMO_TODAY}">
+    <label class="flbl">Статус</label><select class="fin" id="rf-status"><option>На проверке</option><option>Требует дополнения</option><option>Принято</option><option>Предоставлено</option></select>
+    <label class="flbl">Ссылка на подтверждающий материал</label><input class="fin" id="rf-link" placeholder="https://...">
+    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px"><button type="button" class="fbtn" onclick="closeModal()">Отмена</button><button type="submit" class="fbtn" style="background:var(--brand);color:#fff;border-color:var(--brand)">Отправить</button></div>
+   </form>`);
+}
+function submitReportForm(e,key){
+  e.preventDefault();
+  const st=document.getElementById("rf-status").value;
+  const date=document.getElementById("rf-date").value;
+  const note=document.getElementById("rf-note").value;
+  REPORT_OVERRIDES[key]={status:st,providedDate:date||null,updatedDate:DEMO_TODAY,note:note||null};
+  closeModal();renderApp();
+  return false;
+}
+function projectCard(p){
+  const b=BRANCHES.find(x=>x.id===p.bid);
+  return `<div class="card"><h3>${IC.warn} ${p.name}</h3>
+   <div class="small" style="margin-bottom:10px">${b?shortName(b.name):""}</div>
+   ${p.stages.map((s,i)=>{const due=addDays(DEMO_TODAY,s.dueOff||0);const prov=(s.provOff!=null?addDays(DEMO_TODAY,s.provOff):null);const m=RSTATUS_META[s.status]||{cls:"neutral"};
+     return `<div class="pstage"><div class="ps-name">${i+1}. ${s.name}</div><div class="ps-req">${s.requires?`<span class="pill inprog">Требуется отчёт</span><span class="pill ${m.cls}">${s.status}</span><span class="small" style="color:var(--muted)">${prov?("представлено "+fmt(prov)):("до "+fmt(due))}</span>`:`<span class="small" style="color:var(--faint)">Отчёт по завершении этапа не требуется</span>`}</div></div>`;}).join("")}
+  </div>`;
+}
+
+/* ---------- Сравнение ---------- */
+function pageCompare(){
+  const s=netStats();
+  const head=["Филиал","Выполнение плана","Мероприятия","Партнёры","Пользователи","Новые залы","Активные задачи","Просрочки","Риски","Статус"];
+  const body=BRANCHES.map(b=>{
+    const ovrls=overdueTasks(b);
+    const risks=currentRisks(b);
+    return `<tr>
+      <td style="font-weight:600"><a href="#/branch/${b.id}">${shortName(b.name)}</a><div class="small">${b.city}</div></td>
+      <td><div style="min-width:90px">${bar(b.kpi.annual,b.kpi.annual<40)}<div class="small">${b.kpi.annual}%</div></div></td>
+      <td>${b.kpi.events}</td><td>${b.kpi.partners}</td><td>${fmtN(b.kpi.users)}</td><td>${b.kpi.halls}</td>
+      <td>${activeTasks(b)}</td><td class="${ovrls>0?'warn':''}" style="font-weight:600">${ovrls}</td><td style="font-weight:600">${risks}</td>
+      <td>${statusBadge(b)}</td>
+    </tr>`;
+  }).join("");
+  return `<div class="page-head"><div class="eyebrow">Сравнительная картина</div><h1>Сравнение филиалов</h1><p>Сопоставление всех 8 филиалов по единым показателям. Это управленческая картина, а не рейтинг: различия связаны с этапом развития каждого филиала.</p></div>
+  <div class="notice">Среднее выполнение плана по сети — <b>${s.annual}%</b>. Филиалы на этапе «Запуск» ожидаемо показывают более низкие абсолютные значения.</div>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr></thead>
+      <tbody>${body}</tbody>
+    </table>
+  </div>`;
+}
+
+/* ---------- модалки ---------- */
+function openModal(html){const g=document.getElementById("modalBg");g.querySelector("#modal").innerHTML=html;g.classList.add("open");}
+function closeModal(){document.getElementById("modalBg").classList.remove("open");}
+document.getElementById("modalBg").addEventListener("click",e=>{if(e.target.id==="modalBg")closeModal();});
+function openGoal(bid,gname){
+  const b=BRANCHES.find(x=>x.id===bid);const g=b.goals.find(x=>x.name===gname);const pct=Math.min(100,Math.round(g.actual/g.target*100));
+  openModal(`<div class="mhead"><h4>${g.name}</h4><button class="close" onclick="closeModal()">✕</button></div>
+  <p style="color:var(--muted);margin:0">${g.desc}</p>
+  <div class="kv">${kv("Плановое значение",g.target+" "+g.unit)}${kv("Фактическое значение",g.actual+" "+g.unit)}${kv("Процент выполнения",pct+"%")}${kv("Срок",g.deadline)}${kv("Статус",g.status)}${kv("Ответственный",g.owner)}</div>
+  <div class="subhead">Выполнение</div>${bar(pct,pct<40)}<div class="small" style="margin-top:5px">${pct}% от планового значения</div>`);
+}
+function openTask(bid,tid){
+  const b=BRANCHES.find(x=>x.id===bid);const t=b.tasks.find(x=>x.id===tid);
+  openModal(`<div class="mhead"><h4>${t.title}</h4><button class="close" onclick="closeModal()">✕</button></div>
+  <div class="kv">${kv("Направление",t.dir)}${kv("Срок",t.deadline)}${kv("Ответственный",t.owner)}${kv("Статус",t.status)}${kv("Филиал",shortName(b.name))}${kv("Выполнение",t.progress+"%")}</div>
+  <div class="subhead">Комментарий</div><div style="font-size:13px;color:var(--muted);background:#fafbfd;border:1px solid var(--line);border-radius:8px;padding:10px 12px">${t.comment}</div>
+  <div class="subhead">Прогресс</div>${bar(t.progress,t.status==="Просрочено"||t.status==="Есть риск")}` );
+}
+
+/* ============ init ============ */
+window.addEventListener("hashchange",()=>{parseHash();renderApp();});
+function postRender(){
+  const app=document.getElementById("app");
+  const bid=route.branch;
+  if(route.page==="branch"&&bid){const b=BRANCHES.find(x=>x.id===bid);bindTaskFilters(b);}
+  app.querySelectorAll(".branch-card").forEach(c=>{c.onclick=()=>go(c.getAttribute("data-route"));});
+}
+parseHash();renderApp();postRender();
+</script>
+</body>
+</html>
